@@ -1,0 +1,34 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 497bbc26e0de0be2953106e7d504cee394449b62..6bc40101115f332eafdc79198f460956566d1a6b 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -829,7 +829,7 @@
+     },
+     "/risk-scores/batch": {
+       "post": {
+-        "description": "Score many vessels in one call. Results keep the order of the request.",
++        "description": "Score many vessels in one call. Results keep the order of the request.\n\nEach IMO is scored once, at its first position, however often it is repeated.",
+         "operationId": "batch_risk_scores_risk_scores_batch_post",
+         "requestBody": {
+           "content": {
+diff --git a/services/risk-api/src/risk_api/api/batch.py b/services/risk-api/src/risk_api/api/batch.py
+index 98996f067861f5bd3deccea92ae48055af65c44e..57559509db47169cfc535430b534623eff78f1a3 100644
+--- a/services/risk-api/src/risk_api/api/batch.py
++++ b/services/risk-api/src/risk_api/api/batch.py
+@@ -24,11 +24,14 @@ class BatchScoreOut(BaseModel):
+ 
+ @router.post("/risk-scores/batch", response_model=BatchScoreOut)
+ def batch_risk_scores(body: BatchScoreIn, session: SessionDep) -> BatchScoreOut:
+-    """Score many vessels in one call. Results keep the order of the request."""
++    """Score many vessels in one call. Results keep the order of the request.
++
++    Each IMO is scored once, at its first position, however often it is repeated.
++    """
+     day = body.as_of or datetime.now(UTC).date()
+     scores: list[RiskScoreOut] = []
+     not_found: list[int] = []
+-    for imo in body.imos:
++    for imo in dict.fromkeys(body.imos):
+         vessel = session.get(Vessel, imo)
+         if vessel is None:
+             not_found.append(imo)

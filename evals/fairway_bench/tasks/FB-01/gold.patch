@@ -1,0 +1,38 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 2f6a1e14ec0b7ada4ad10f5a03a1896ae101a9aa..7a0502ed20eff8231ec68ae1ba30ee9d60e7e47d 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -395,6 +395,7 @@
+         "type": "object"
+       },
+       "VesselPatch": {
++        "description": "Partial update. A field may be left out, but not set to null.",
+         "properties": {
+           "built_year": {
+             "anyOf": [
+diff --git a/services/risk-api/src/risk_api/schemas.py b/services/risk-api/src/risk_api/schemas.py
+index 19dcbda2caa96ccaec4e3ed0267cd27148148f39..40f8c7d2f811a996b23d7df630b5cb4a2b74296f 100644
+--- a/services/risk-api/src/risk_api/schemas.py
++++ b/services/risk-api/src/risk_api/schemas.py
+@@ -34,10 +34,21 @@ class VesselIn(BaseModel):
+ 
+ 
+ class VesselPatch(BaseModel):
++    """Partial update. A field may be left out, but not set to null."""
++
+     name: str | None = Field(default=None, min_length=1, max_length=120)
+     flag: FlagCode | None = None
+     built_year: int | None = Field(default=None, ge=1900, le=2100)
+ 
++    @model_validator(mode="before")
++    @classmethod
++    def _reject_nulls(cls, data: object) -> object:
++        if isinstance(data, dict):
++            nulls = sorted(k for k, v in data.items() if v is None)
++            if nulls:
++                raise ValueError(f"fields cannot be null: {', '.join(nulls)}")
++        return data
++
+ 
+ class VesselOut(_Out):
+     imo: int

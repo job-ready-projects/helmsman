@@ -1,0 +1,37 @@
+diff --git a/services/ais-ingest/src/AisIngest/PortCatalog.cs b/services/ais-ingest/src/AisIngest/PortCatalog.cs
+index 374f5834b3ec690f867c4decf876b4904266d27c..2a95a1acc2efb493a85f06cc582d82d25109e683 100644
+--- a/services/ais-ingest/src/AisIngest/PortCatalog.cs
++++ b/services/ais-ingest/src/AisIngest/PortCatalog.cs
+@@ -1,11 +1,11 @@
+ namespace AisIngest;
+ 
+-public sealed record Port(string Locode, double Latitude, double Longitude);
++public sealed record Port(string Locode, double Latitude, double Longitude, double RadiusKm = PortCatalog.DefaultRadiusKm);
+ 
+-/// <summary>Port geofences: a vessel within <see cref="RadiusKm"/> of a port's centre is in port.</summary>
++/// <summary>Port geofences: a vessel within a port's <see cref="Port.RadiusKm"/> of its centre is in port.</summary>
+ public sealed class PortCatalog(IReadOnlyList<Port> ports)
+ {
+-    public const double RadiusKm = 5.0;
++    public const double DefaultRadiusKm = 5.0;
+ 
+     /// <summary>Illustrative reference data, not survey-grade positions.</summary>
+     public static PortCatalog Default { get; } = new(
+@@ -14,7 +14,7 @@ public sealed class PortCatalog(IReadOnlyList<Port> ports)
+         new Port("NLVLA", 51.9000, 4.3400),  // Vlaardingen
+         new Port("NLSCI", 51.9100, 4.4000),  // Schiedam
+         new Port("BEANR", 51.2700, 4.3300),  // Antwerp
+-        new Port("SGSIN", 1.2640, 103.8400),  // Singapore
++        new Port("SGSIN", 1.2640, 103.8400, RadiusKm: 15),  // Singapore, incl. anchorages
+         new Port("IRBND", 27.1430, 56.2120),  // Bandar Abbas
+         new Port("SYLTK", 35.5200, 35.7700),  // Latakia
+     ]);
+@@ -32,7 +32,7 @@ public sealed class PortCatalog(IReadOnlyList<Port> ports)
+         foreach (var port in Ports)
+         {
+             var km = Geo.DistanceKm(latitude, longitude, port.Latitude, port.Longitude);
+-            if (km <= RadiusKm && km < nearestKm)
++            if (km <= port.RadiusKm && km < nearestKm)
+             {
+                 nearest = port;
+                 nearestKm = km;

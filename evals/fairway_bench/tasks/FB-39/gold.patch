@@ -1,0 +1,52 @@
+diff --git a/services/ais-ingest/src/AisIngest/MessageParser.cs b/services/ais-ingest/src/AisIngest/MessageParser.cs
+index aa2e77863dbc9f6f1f328eb206802677e0052297..3bfc683c5393a03b121327ddb8ba990cf1344640 100644
+--- a/services/ais-ingest/src/AisIngest/MessageParser.cs
++++ b/services/ais-ingest/src/AisIngest/MessageParser.cs
+@@ -1,3 +1,5 @@
++using System.Diagnostics.CodeAnalysis;
++using System.Text;
+ using System.Text.Json;
+ using System.Text.Json.Serialization;
+ 
+@@ -6,6 +8,9 @@ namespace AisIngest;
+ /// <summary>Turns raw queue payloads into <see cref="AisMessage"/>. Payloads are untrusted.</summary>
+ public static class MessageParser
+ {
++    /// <summary>A position report is a few hundred bytes; anything far larger is not one.</summary>
++    public const int MaxMessageBytes = 4096;
++
+     private static readonly JsonSerializerOptions Options = new()
+     {
+         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+@@ -15,6 +20,11 @@ public static class MessageParser
+     public static bool TryParse(string raw, out AisMessage? message)
+     {
+         message = null;
++        if (Encoding.UTF8.GetByteCount(raw) > MaxMessageBytes)
++        {
++            return false;
++        }
++
+         RawMessage? dto;
+         try
+         {
+@@ -27,7 +37,7 @@ public static class MessageParser
+ 
+         if (dto is null
+             || string.IsNullOrWhiteSpace(dto.MessageId)
+-            || string.IsNullOrWhiteSpace(dto.Mmsi)
++            || !IsMmsi(dto.Mmsi)
+             || dto.Imo is null
+             || dto.Lat is null
+             || dto.Lon is null
+@@ -49,6 +59,10 @@ public static class MessageParser
+         return true;
+     }
+ 
++    /// <summary>An MMSI is exactly nine ASCII digits.</summary>
++    private static bool IsMmsi([NotNullWhen(true)] string? value) =>
++        value is { Length: 9 } && value.All(char.IsAsciiDigit);
++
+     /// <summary>
+     /// AIS sends latitude 91 and longitude 181 for "position not available".
+     /// Those, and anything else outside the valid range, carry no position.

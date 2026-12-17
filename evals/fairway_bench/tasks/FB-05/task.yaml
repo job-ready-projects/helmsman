@@ -1,0 +1,13 @@
+id: FB-05
+title: 'feat(api): high-risk port reference endpoints'
+category: feature
+service: services/risk-api
+language: python
+base_commit: 443d532cd5d3e62471c8a67a975231928f93ddd3
+gold_commit: f52a5f7fd702452363dd1be8c54484e88129a958
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/reference.py
+- services/risk-api/src/risk_api/schemas.py
+hidden_tests:
+- services/risk-api/tests/test_reference_ports.py

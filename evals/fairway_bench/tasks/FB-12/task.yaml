@@ -1,0 +1,13 @@
+id: FB-12
+title: 'feat(api): count vessels per risk band'
+category: feature
+service: services/risk-api
+language: python
+base_commit: d801c4021459ef6396fdbcedbe3ef4048124c587
+gold_commit: 3303604067ed36c7c3cf29ee6365007732dccdc8
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/stats.py
+- services/risk-api/src/risk_api/main.py
+hidden_tests:
+- services/risk-api/tests/test_stats.py

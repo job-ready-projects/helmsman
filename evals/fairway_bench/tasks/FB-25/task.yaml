@@ -1,0 +1,11 @@
+id: FB-25
+title: 'fix(api): a port call can only be deleted through its own vessel'
+category: security
+service: services/risk-api
+language: python
+base_commit: 0d4c1dff62fbabc35355db967ef2f5e6470409ac
+gold_commit: 7fd76aa7ed2731a8fb8310cf32f10bdb3c61d606
+gold_files:
+- services/risk-api/src/risk_api/api/vessels.py
+hidden_tests:
+- services/risk-api/tests/test_delete_port_call.py

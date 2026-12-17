@@ -1,0 +1,212 @@
+diff --git a/services/risk-api/src/risk_api/api/batch.py b/services/risk-api/src/risk_api/api/batch.py
+index d1208c10dd96ce5662fe595575fa27e11b8a2858..7a791dab7e5bd6168a104b0dfb18bb537adc4b35 100644
+--- a/services/risk-api/src/risk_api/api/batch.py
++++ b/services/risk-api/src/risk_api/api/batch.py
+@@ -4,10 +4,9 @@ from fastapi import APIRouter
+ from pydantic import BaseModel, Field
+ 
+ from risk_api.api.deps import SessionDep
+-from risk_api.api.scores import snapshot_of
+ from risk_api.models import Vessel
+-from risk_api.rules.scoring import score_vessel
+-from risk_api.schemas import FactorOut, RiskScoreOut
++from risk_api.schemas import RiskScoreOut
++from risk_api.services.scoring import score_for, to_response
+ 
+ router = APIRouter(tags=["risk"])
+ 
+@@ -38,14 +37,5 @@ def batch_risk_scores(body: BatchScoreIn, session: SessionDep) -> BatchScoreOut:
+         if vessel is None:
+             not_found.append(imo)
+             continue
+-        result = score_vessel(snapshot_of(vessel), day)
+-        scores.append(
+-            RiskScoreOut(
+-                imo=imo,
+-                score=result.score,
+-                band=result.band,
+-                as_of=result.as_of,
+-                factors=[FactorOut.model_validate(f) for f in result.factors],
+-            )
+-        )
++        scores.append(to_response(imo, score_for(vessel, day)))
+     return BatchScoreOut(scores=scores, not_found=not_found)
+diff --git a/services/risk-api/src/risk_api/api/exports.py b/services/risk-api/src/risk_api/api/exports.py
+index 216f59f263c6551995dcf9dbd9f5bbc43bd8c43f..3cba5daafeacf4658483cd9a5f797e69304c1daa 100644
+--- a/services/risk-api/src/risk_api/api/exports.py
++++ b/services/risk-api/src/risk_api/api/exports.py
+@@ -8,9 +8,8 @@ from fastapi.responses import PlainTextResponse
+ from sqlalchemy import select
+ 
+ from risk_api.api.deps import SessionDep
+-from risk_api.api.scores import snapshot_of
+ from risk_api.models import Vessel
+-from risk_api.rules.scoring import score_vessel
++from risk_api.services.scoring import score_for
+ 
+ router = APIRouter(prefix="/exports", tags=["exports"])
+ 
+@@ -34,7 +33,7 @@ def export_vessels_csv(
+     writer = csv.writer(buffer, lineterminator="\r\n")
+     writer.writerow(COLUMNS)
+     for vessel in session.scalars(select(Vessel).order_by(Vessel.imo)):
+-        result = score_vessel(snapshot_of(vessel), day)
++        result = score_for(vessel, day)
+         row = (
+             vessel.imo,
+             neutralise_formula(vessel.name),
+diff --git a/services/risk-api/src/risk_api/api/history.py b/services/risk-api/src/risk_api/api/history.py
+index d672dc0001f8f6e554eea428af4167ab3ef0664a..672bb390519ae1b07fefbc3d2b601a3746736203 100644
+--- a/services/risk-api/src/risk_api/api/history.py
++++ b/services/risk-api/src/risk_api/api/history.py
+@@ -5,8 +5,8 @@ from fastapi import APIRouter, HTTPException, Query
+ from pydantic import BaseModel
+ 
+ from risk_api.api.deps import VesselDep
+-from risk_api.api.scores import snapshot_of
+ from risk_api.rules.scoring import RiskBand, score_vessel
++from risk_api.services.scoring import snapshot_of
+ 
+ router = APIRouter(prefix="/vessels", tags=["risk"])
+ 
+diff --git a/services/risk-api/src/risk_api/api/scores.py b/services/risk-api/src/risk_api/api/scores.py
+index d1ffce0fcf8a1eef9dccae8d9532cbb14b5638dd..75614b03cff29382cf0f568c56c77afb903deb04 100644
+--- a/services/risk-api/src/risk_api/api/scores.py
++++ b/services/risk-api/src/risk_api/api/scores.py
+@@ -4,25 +4,12 @@ from typing import Annotated
+ from fastapi import APIRouter, Query
+ 
+ from risk_api.api.deps import VesselDep
+-from risk_api.models import Vessel
+-from risk_api.rules.scoring import SanctionsRecord, VesselSnapshot, score_vessel
+-from risk_api.schemas import FactorOut, RiskScoreOut
++from risk_api.schemas import RiskScoreOut
++from risk_api.services.scoring import score_for, to_response
+ 
+ router = APIRouter(prefix="/vessels", tags=["risk"])
+ 
+ 
+-def snapshot_of(vessel: Vessel) -> VesselSnapshot:
+-    """Copy what the rules need out of the ORM so scoring stays pure."""
+-    return VesselSnapshot(
+-        flag=vessel.flag,
+-        built_year=vessel.built_year,
+-        detention_dates=tuple(d.detained_on for d in vessel.detentions),
+-        port_calls=tuple((c.port, c.arrived_on) for c in vessel.port_calls),
+-        sanctions=tuple(SanctionsRecord(h.listed_on, h.delisted_on) for h in vessel.sanctions_hits),
+-        flag_change_dates=tuple(c.changed_on for c in vessel.flag_changes),
+-    )
+-
+-
+ @router.get("/{imo}/risk-score", response_model=RiskScoreOut)
+ def read_risk_score(
+     vessel: VesselDep,
+@@ -34,13 +21,4 @@ def read_risk_score(
+     ] = True,
+ ) -> RiskScoreOut:
+     day = as_of or datetime.now(UTC).date()
+-    result = score_vessel(snapshot_of(vessel), day)
+-    return RiskScoreOut(
+-        imo=vessel.imo,
+-        score=result.score,
+-        band=result.band,
+-        as_of=result.as_of,
+-        factors=[
+-            FactorOut.model_validate(f) for f in result.factors if include_zero or f.points > 0
+-        ],
+-    )
++    return to_response(vessel.imo, score_for(vessel, day), include_zero=include_zero)
+diff --git a/services/risk-api/src/risk_api/api/stats.py b/services/risk-api/src/risk_api/api/stats.py
+index 9c6366b4c1af18327917909ff55abd9e82a3a610..6c8456a363b0cb009df399eaa502e25adf0c25fa 100644
+--- a/services/risk-api/src/risk_api/api/stats.py
++++ b/services/risk-api/src/risk_api/api/stats.py
+@@ -6,9 +6,9 @@ from fastapi import APIRouter, Query
+ from sqlalchemy import select
+ 
+ from risk_api.api.deps import SessionDep
+-from risk_api.api.scores import snapshot_of
+ from risk_api.models import Vessel
+-from risk_api.rules.scoring import RiskBand, score_vessel
++from risk_api.rules.scoring import RiskBand
++from risk_api.services.scoring import score_for
+ 
+ router = APIRouter(prefix="/stats", tags=["stats"])
+ 
+@@ -20,7 +20,5 @@ def band_counts(
+ ) -> dict[str, int]:
+     """How many vessels fall in each risk band. Every band is present, lowest first."""
+     day = as_of or datetime.now(UTC).date()
+-    counts = Counter(
+-        score_vessel(snapshot_of(v), day).band.value for v in session.scalars(select(Vessel))
+-    )
++    counts = Counter(score_for(v, day).band.value for v in session.scalars(select(Vessel)))
+     return {band.value: counts[band.value] for band in RiskBand}
+diff --git a/services/risk-api/src/risk_api/api/watchlist.py b/services/risk-api/src/risk_api/api/watchlist.py
+index 1f041e83bc44cd81a4543a5669a6c93fc2555db2..f64e34dc0d2d505a0911bd1a609265e5e4f4e354 100644
+--- a/services/risk-api/src/risk_api/api/watchlist.py
++++ b/services/risk-api/src/risk_api/api/watchlist.py
+@@ -6,9 +6,9 @@ from pydantic import BaseModel, Field
+ from sqlalchemy import select
+ 
+ from risk_api.api.deps import SessionDep
+-from risk_api.api.scores import snapshot_of
+ from risk_api.models import Vessel, WatchlistEntry
+-from risk_api.rules.scoring import RiskBand, score_vessel
++from risk_api.rules.scoring import RiskBand
++from risk_api.services.scoring import score_for
+ 
+ router = APIRouter(prefix="/watchlist", tags=["watchlist"])
+ 
+@@ -46,7 +46,7 @@ def read_watchlist(
+     day = as_of or datetime.now(UTC).date()
+     rows = []
+     for entry in session.scalars(select(WatchlistEntry)):
+-        result = score_vessel(snapshot_of(entry.vessel), day)
++        result = score_for(entry.vessel, day)
+         rows.append(
+             WatchOut(
+                 imo=entry.vessel_imo,
+diff --git a/services/risk-api/src/risk_api/services/__init__.py b/services/risk-api/src/risk_api/services/__init__.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/services/risk-api/src/risk_api/services/scoring.py b/services/risk-api/src/risk_api/services/scoring.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fa77ed58c34d7dfcd8d59962b0f41fee8862ebf
+--- /dev/null
++++ b/services/risk-api/src/risk_api/services/scoring.py
+@@ -0,0 +1,35 @@
++"""The one place that turns stored vessel data into a risk score."""
++
++from datetime import date
++
++from risk_api.models import Vessel
++from risk_api.rules.scoring import RiskScore, SanctionsRecord, VesselSnapshot, score_vessel
++from risk_api.schemas import FactorOut, RiskScoreOut
++
++
++def snapshot_of(vessel: Vessel) -> VesselSnapshot:
++    """Copy what the rules need out of the ORM so scoring stays pure."""
++    return VesselSnapshot(
++        flag=vessel.flag,
++        built_year=vessel.built_year,
++        detention_dates=tuple(d.detained_on for d in vessel.detentions),
++        port_calls=tuple((c.port, c.arrived_on) for c in vessel.port_calls),
++        sanctions=tuple(SanctionsRecord(h.listed_on, h.delisted_on) for h in vessel.sanctions_hits),
++        flag_change_dates=tuple(c.changed_on for c in vessel.flag_changes),
++    )
++
++
++def score_for(vessel: Vessel, as_of: date) -> RiskScore:
++    return score_vessel(snapshot_of(vessel), as_of)
++
++
++def to_response(imo: int, result: RiskScore, *, include_zero: bool = True) -> RiskScoreOut:
++    return RiskScoreOut(
++        imo=imo,
++        score=result.score,
++        band=result.band,
++        as_of=result.as_of,
++        factors=[
++            FactorOut.model_validate(f) for f in result.factors if include_zero or f.points > 0
++        ],
++    )

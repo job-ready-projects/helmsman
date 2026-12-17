@@ -1,0 +1,13 @@
+id: FB-09
+title: 'feat(api): monthly risk-score history'
+category: feature
+service: services/risk-api
+language: python
+base_commit: 912522fb82881cca6bb171eb39080cfcd0c39d1f
+gold_commit: 43f13424de855e176c3cded4be5d5917841d1152
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/history.py
+- services/risk-api/src/risk_api/main.py
+hidden_tests:
+- services/risk-api/tests/test_score_history.py

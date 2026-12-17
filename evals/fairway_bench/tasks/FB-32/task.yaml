@@ -1,0 +1,11 @@
+id: FB-32
+title: 'fix(ais-ingest): compute distances in kilometres, not miles'
+category: bug
+service: services/ais-ingest
+language: csharp
+base_commit: 78b1cbe9434b7cd183fa0204a618367f8f5f895d
+gold_commit: d298fe07c82fb3c0f86046ecab99b432e76a0ff0
+gold_files:
+- services/ais-ingest/src/AisIngest/Geo.cs
+hidden_tests:
+- services/ais-ingest/tests/AisIngest.Tests/GeoTests.cs

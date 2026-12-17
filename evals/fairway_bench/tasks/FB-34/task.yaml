@@ -1,0 +1,11 @@
+id: FB-34
+title: 'fix(ais-ingest): record a return visit to the same port'
+category: bug
+service: services/ais-ingest
+language: csharp
+base_commit: 2a9adf6ad3f50326012e13e991a9229779778683
+gold_commit: 898cae54f6652efdc7256ed17ec82d57ce34be0d
+gold_files:
+- services/ais-ingest/src/AisIngest/PortCallDetector.cs
+hidden_tests:
+- services/ais-ingest/tests/AisIngest.Tests/PortCallDetectorTests.cs

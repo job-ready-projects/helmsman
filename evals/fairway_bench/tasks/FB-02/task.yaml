@@ -1,0 +1,13 @@
+id: FB-02
+title: 'feat(api): score many vessels in one call'
+category: feature
+service: services/risk-api
+language: python
+base_commit: 89d4bbc48ff3a2b136ea051d022a027d66661156
+gold_commit: d79125378903d45fa8b57338dda603b44903f16a
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/batch.py
+- services/risk-api/src/risk_api/main.py
+hidden_tests:
+- services/risk-api/tests/test_batch_scores.py

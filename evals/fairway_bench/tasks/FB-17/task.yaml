@@ -1,0 +1,11 @@
+id: FB-17
+title: 'fix(rules): ignore flag changes after the scoring date'
+category: bug
+service: services/risk-api
+language: python
+base_commit: 7a4b67f46c25f845236cb9efd80af01b4e80e190
+gold_commit: f7f932d5eb3ab2aa3669aa659652e3d0396d8f78
+gold_files:
+- services/risk-api/src/risk_api/rules/scoring.py
+hidden_tests:
+- services/risk-api/tests/test_rules.py

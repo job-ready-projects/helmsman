@@ -1,0 +1,429 @@
+diff --git a/README.md b/README.md
+index 9c2b643aa7bd1d10ed6c08dbbbb462013376960d..545019d4cc119cbfab94bae4ab9e202445e3469b 100644
+--- a/README.md
++++ b/README.md
+@@ -24,9 +24,13 @@ FAIRWAY_TEST_DATABASE_URL=postgresql+psycopg://fairway:fairway@localhost:5432/fa
+ 
+ # after changing an endpoint or schema, refresh the committed spec (a test checks it)
+ uv run python scripts/export_openapi.py
+-FAIRWAY_DATABASE_URL=postgresql+psycopg://... uv run uvicorn --factory risk_api.main:create_app
++FAIRWAY_DATABASE_URL=postgresql+psycopg://... FAIRWAY_API_KEY=... \
++  uv run uvicorn --factory risk_api.main:create_app
+ ```
+ 
++Reads are open. Every write (POST, PATCH, DELETE) needs the `X-API-Key` header
++to match `FAIRWAY_API_KEY`; if that variable is unset, writes return 503.
++
+ The score is the sum of six factors, capped at 100:
+ 
+ | Factor | Points |
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index ae2c813562bd7cc1c26bb010fa08c498d5a248ea..ad57d84119f4ce95eade1bc09951409db59d4638 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -635,6 +635,13 @@
+         "title": "WatchOut",
+         "type": "object"
+       }
++    },
++    "securitySchemes": {
++      "APIKeyHeader": {
++        "in": "header",
++        "name": "X-API-Key",
++        "type": "apiKey"
++      }
+     }
+   },
+   "info": {
+@@ -688,6 +695,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Export Vessels Csv",
+         "tags": [
+           "exports"
+@@ -713,6 +725,11 @@
+             "description": "Successful Response"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Healthz",
+         "tags": [
+           "ops"
+@@ -755,6 +772,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Read Flag",
+         "tags": [
+           "reference"
+@@ -780,6 +802,11 @@
+             "description": "Successful Response"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "List High Risk Ports",
+         "tags": [
+           "reference"
+@@ -822,6 +849,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Read Port",
+         "tags": [
+           "reference"
+@@ -864,6 +896,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Batch Risk Scores",
+         "tags": [
+           "risk"
+@@ -919,6 +956,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Band Counts",
+         "tags": [
+           "stats"
+@@ -1018,6 +1060,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "List Vessels",
+         "tags": [
+           "vessels"
+@@ -1057,6 +1104,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Create Vessel",
+         "tags": [
+           "vessels"
+@@ -1092,6 +1144,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Delete Vessel",
+         "tags": [
+           "vessels"
+@@ -1132,6 +1189,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Read Vessel",
+         "tags": [
+           "vessels"
+@@ -1182,6 +1244,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Update Vessel",
+         "tags": [
+           "vessels"
+@@ -1228,6 +1295,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "List Detentions",
+         "tags": [
+           "vessels"
+@@ -1278,6 +1350,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Add Detention",
+         "tags": [
+           "vessels"
+@@ -1324,6 +1401,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "List Flag Changes",
+         "tags": [
+           "vessels"
+@@ -1375,6 +1457,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Add Flag Change",
+         "tags": [
+           "vessels"
+@@ -1421,6 +1508,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "List Port Calls",
+         "tags": [
+           "vessels"
+@@ -1471,6 +1563,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Add Port Call",
+         "tags": [
+           "vessels"
+@@ -1516,6 +1613,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Delete Port Call",
+         "tags": [
+           "vessels"
+@@ -1589,6 +1691,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Read Risk Score",
+         "tags": [
+           "risk"
+@@ -1660,6 +1767,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Read Risk Score History",
+         "tags": [
+           "risk"
+@@ -1706,6 +1818,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "List Sanctions Hits",
+         "tags": [
+           "vessels"
+@@ -1756,6 +1873,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Add Sanctions Hit",
+         "tags": [
+           "vessels"
+@@ -1811,6 +1933,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Read Watchlist",
+         "tags": [
+           "watchlist"
+@@ -1854,6 +1981,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Watch Vessel",
+         "tags": [
+           "watchlist"
+@@ -1889,6 +2021,11 @@
+             "description": "Validation Error"
+           }
+         },
++        "security": [
++          {
++            "APIKeyHeader": []
++          }
++        ],
+         "summary": "Unwatch Vessel",
+         "tags": [
+           "watchlist"
+diff --git a/services/risk-api/src/risk_api/config.py b/services/risk-api/src/risk_api/config.py
+index 65ceabd8d1d8c617b719499f3b5c47669f55ffc8..143eae5f99e3aa1ad3febbabf49470f0b5658e29 100644
+--- a/services/risk-api/src/risk_api/config.py
++++ b/services/risk-api/src/risk_api/config.py
+@@ -5,3 +5,8 @@ DEFAULT_DATABASE_URL = "postgresql+psycopg://fairway:fairway@localhost:5432/fair
+ 
+ def database_url() -> str:
+     return os.environ.get("FAIRWAY_DATABASE_URL", DEFAULT_DATABASE_URL)
++
++
++def api_key() -> str | None:
++    """Key required for writes. Unset or empty means writes are refused."""
++    return os.environ.get("FAIRWAY_API_KEY") or None
+diff --git a/services/risk-api/src/risk_api/main.py b/services/risk-api/src/risk_api/main.py
+index c943b246fa8fc752973fcbd91c65c00079d4f012..6f315db2fd43d82ea1ed821c9749305039b52a5a 100644
+--- a/services/risk-api/src/risk_api/main.py
++++ b/services/risk-api/src/risk_api/main.py
+@@ -1,4 +1,4 @@
+-from fastapi import FastAPI
++from fastapi import Depends, FastAPI
+ from sqlalchemy import Engine
+ 
+ from risk_api.api import (
+@@ -11,12 +11,20 @@ from risk_api.api import (
+     vessels,
+     watchlist,
+ )
++from risk_api.config import api_key as configured_api_key
+ from risk_api.config import database_url
+ from risk_api.db import make_engine, make_session_factory
++from risk_api.security import require_api_key_for_writes
+ 
+ 
+-def create_app(engine: Engine | None = None) -> FastAPI:
+-    app = FastAPI(title="Fairway Risk API", version="0.1.0")
++def create_app(engine: Engine | None = None, api_key: str | None = None) -> FastAPI:
++    """Build the app. `api_key` defaults to the FAIRWAY_API_KEY environment variable."""
++    app = FastAPI(
++        title="Fairway Risk API",
++        version="0.1.0",
++        dependencies=[Depends(require_api_key_for_writes)],
++    )
++    app.state.api_key = api_key if api_key is not None else configured_api_key()
+     app.state.session_factory = make_session_factory(engine or make_engine(database_url()))
+ 
+     @app.get("/healthz", tags=["ops"])
+diff --git a/services/risk-api/src/risk_api/security.py b/services/risk-api/src/risk_api/security.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d9ec32b83d71cb414b41b8de84dd67d324b67e4
+--- /dev/null
++++ b/services/risk-api/src/risk_api/security.py
+@@ -0,0 +1,28 @@
++"""API-key protection for writes. Reads stay open."""
++
++import hmac
++from typing import Annotated
++
++from fastapi import Depends, HTTPException, Request
++from fastapi.security import APIKeyHeader
++
++API_KEY_HEADER = "X-API-Key"
++SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
++
++_api_key_header = APIKeyHeader(name=API_KEY_HEADER, auto_error=False)
++
++
++def require_api_key_for_writes(
++    request: Request, provided: Annotated[str | None, Depends(_api_key_header)]
++) -> None:
++    if request.method in SAFE_METHODS:
++        return
++    expected: str | None = request.app.state.api_key
++    if expected is None:
++        raise HTTPException(status_code=503, detail="writes are disabled: no API key configured")
++    if provided is None or not hmac.compare_digest(provided.encode(), expected.encode()):
++        raise HTTPException(
++            status_code=401,
++            detail="missing or invalid API key",
++            headers={"WWW-Authenticate": "ApiKey"},
++        )

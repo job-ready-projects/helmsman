@@ -1,0 +1,11 @@
+id: FB-22
+title: 'fix(api): validate and normalise UN/LOCODEs in port lookup'
+category: bug
+service: services/risk-api
+language: python
+base_commit: cd9022f21df3e38d3e653dc2bcf2ef7655a4e0e9
+gold_commit: 6bb4279f8a8dce339436c820d9c65a253dbec6ca
+gold_files:
+- services/risk-api/src/risk_api/api/reference.py
+hidden_tests:
+- services/risk-api/tests/test_reference_ports.py

@@ -1,0 +1,12 @@
+id: FB-29
+title: 'refactor(rules): gather weights and thresholds into a ScoringPolicy'
+category: refactor
+service: services/risk-api
+language: python
+base_commit: 690749e1cf6d4f32daafa5d557455ee5a5e428ff
+gold_commit: acf8b285c42633f4d82209a40cedb6d99f9d73d3
+gold_files:
+- README.md
+- services/risk-api/src/risk_api/rules/scoring.py
+hidden_tests:
+- services/risk-api/tests/test_scoring_policy.py

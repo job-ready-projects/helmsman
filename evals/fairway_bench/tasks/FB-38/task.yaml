@@ -1,0 +1,13 @@
+id: FB-38
+title: 'refactor(ais-ingest): inject TimeProvider instead of reading the clock'
+category: refactor
+service: services/ais-ingest
+language: csharp
+base_commit: b3601430da9d35bfe8b951018aa56644bed25866
+gold_commit: d302203c2f0db9e29715b7c19b983407f5ac1f2a
+gold_files:
+- services/ais-ingest/src/AisIngest/IngestPipeline.cs
+- services/ais-ingest/src/AisIngest/Program.cs
+hidden_tests:
+- services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj
+- services/ais-ingest/tests/AisIngest.Tests/IngestPipelineTests.cs

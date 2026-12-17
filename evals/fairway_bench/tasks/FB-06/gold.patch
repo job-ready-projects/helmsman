@@ -1,0 +1,46 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index a8f9a391d31e3e10d411c477ca9bc3c12c982dc6..2d1f038b912e52d4776136dd492da75b90f72635 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -1179,6 +1179,18 @@
+               "description": "Score as of this date. Defaults to today (UTC).",
+               "title": "As Of"
+             }
++          },
++          {
++            "description": "Include factors that contributed no points.",
++            "in": "query",
++            "name": "include_zero",
++            "required": false,
++            "schema": {
++              "default": true,
++              "description": "Include factors that contributed no points.",
++              "title": "Include Zero",
++              "type": "boolean"
++            }
+           }
+         ],
+         "responses": {
+diff --git a/services/risk-api/src/risk_api/api/scores.py b/services/risk-api/src/risk_api/api/scores.py
+index 5139debd00cf8a7b65045665e1599bc996c929b4..94bdda3addc75fdb8af8583582a78a6b1eb05105 100644
+--- a/services/risk-api/src/risk_api/api/scores.py
++++ b/services/risk-api/src/risk_api/api/scores.py
+@@ -28,6 +28,9 @@ def read_risk_score(
+     as_of: Annotated[
+         date | None, Query(description="Score as of this date. Defaults to today (UTC).")
+     ] = None,
++    include_zero: Annotated[
++        bool, Query(description="Include factors that contributed no points.")
++    ] = True,
+ ) -> RiskScoreOut:
+     day = as_of or datetime.now(UTC).date()
+     result = score_vessel(snapshot_of(vessel), day)
+@@ -36,5 +39,7 @@ def read_risk_score(
+         score=result.score,
+         band=result.band,
+         as_of=result.as_of,
+-        factors=[FactorOut.model_validate(f) for f in result.factors],
++        factors=[
++            FactorOut.model_validate(f) for f in result.factors if include_zero or f.points > 0
++        ],
+     )

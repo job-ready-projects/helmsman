@@ -1,0 +1,11 @@
+id: FB-24
+title: 'fix(api): reject score-history periods that end before they start'
+category: bug
+service: services/risk-api
+language: python
+base_commit: bde3cb175f1ee56fb2b1806e5bdb11b8b1a233a7
+gold_commit: 0d4c1dff62fbabc35355db967ef2f5e6470409ac
+gold_files:
+- services/risk-api/src/risk_api/api/history.py
+hidden_tests:
+- services/risk-api/tests/test_score_history.py

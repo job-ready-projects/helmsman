@@ -1,0 +1,29 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 3e003c16d97f34e04d002553f0c6c74c798e545f..ae2c813562bd7cc1c26bb010fa08c498d5a248ea 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -19,6 +19,7 @@
+             "items": {
+               "type": "integer"
+             },
++            "maxItems": 100,
+             "minItems": 1,
+             "title": "Imos",
+             "type": "array"
+diff --git a/services/risk-api/src/risk_api/api/batch.py b/services/risk-api/src/risk_api/api/batch.py
+index 57559509db47169cfc535430b534623eff78f1a3..d1208c10dd96ce5662fe595575fa27e11b8a2858 100644
+--- a/services/risk-api/src/risk_api/api/batch.py
++++ b/services/risk-api/src/risk_api/api/batch.py
+@@ -11,9 +11,11 @@ from risk_api.schemas import FactorOut, RiskScoreOut
+ 
+ router = APIRouter(tags=["risk"])
+ 
++MAX_BATCH = 100
++
+ 
+ class BatchScoreIn(BaseModel):
+-    imos: list[int] = Field(min_length=1)
++    imos: list[int] = Field(min_length=1, max_length=MAX_BATCH)
+     as_of: date | None = None
+ 
+ 

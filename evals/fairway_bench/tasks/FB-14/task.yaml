@@ -1,0 +1,12 @@
+id: FB-14
+title: 'fix(api): score each IMO once in a batch request'
+category: bug
+service: services/risk-api
+language: python
+base_commit: 84c1abf4880ba1675032f608f67d5a3d4e908936
+gold_commit: 8c03a22616f39ff39527fa7c442937f56d9dcf6c
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/batch.py
+hidden_tests:
+- services/risk-api/tests/test_batch_scores.py

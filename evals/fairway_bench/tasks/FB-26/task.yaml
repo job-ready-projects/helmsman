@@ -1,0 +1,11 @@
+id: FB-26
+title: 'fix(api): neutralise spreadsheet formulas in the CSV export'
+category: security
+service: services/risk-api
+language: python
+base_commit: 7fd76aa7ed2731a8fb8310cf32f10bdb3c61d606
+gold_commit: 0140b70dce51dfd502d2e7aad729ca7586c7c9d4
+gold_files:
+- services/risk-api/src/risk_api/api/exports.py
+hidden_tests:
+- services/risk-api/tests/test_export_csv.py

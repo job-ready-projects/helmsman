@@ -1,0 +1,13 @@
+id: FB-11
+title: 'feat(api): CSV export of the fleet with scores'
+category: feature
+service: services/risk-api
+language: python
+base_commit: 0f6f10f96d6d272d9cdfc0438311c2d60c293e74
+gold_commit: d801c4021459ef6396fdbcedbe3ef4048124c587
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/exports.py
+- services/risk-api/src/risk_api/main.py
+hidden_tests:
+- services/risk-api/tests/test_export_csv.py

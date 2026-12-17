@@ -1,0 +1,11 @@
+id: FB-15
+title: 'fix(api): X-Total-Count counts only matching vessels'
+category: bug
+service: services/risk-api
+language: python
+base_commit: 8c03a22616f39ff39527fa7c442937f56d9dcf6c
+gold_commit: 0db39cf0b970eb360e4be01849ba351ef8e5b03d
+gold_files:
+- services/risk-api/src/risk_api/api/vessels.py
+hidden_tests:
+- services/risk-api/tests/test_pagination.py

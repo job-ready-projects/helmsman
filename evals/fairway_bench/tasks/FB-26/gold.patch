@@ -1,0 +1,26 @@
+diff --git a/services/risk-api/src/risk_api/api/exports.py b/services/risk-api/src/risk_api/api/exports.py
+index 70b15b3e9f4fafcf81e02545eaca69389c2f2517..216f59f263c6551995dcf9dbd9f5bbc43bd8c43f 100644
+--- a/services/risk-api/src/risk_api/api/exports.py
++++ b/services/risk-api/src/risk_api/api/exports.py
+@@ -15,6 +15,12 @@ from risk_api.rules.scoring import score_vessel
+ router = APIRouter(prefix="/exports", tags=["exports"])
+ 
+ COLUMNS = ("imo", "name", "flag", "built_year", "score", "band")
++FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
++
++
++def neutralise_formula(value: str) -> str:
++    """Stop spreadsheet apps from running cell text as a formula (CSV injection)."""
++    return "'" + value if value.startswith(FORMULA_PREFIXES) else value
+ 
+ 
+ @router.get("/vessels.csv", response_class=PlainTextResponse)
+@@ -31,7 +37,7 @@ def export_vessels_csv(
+         result = score_vessel(snapshot_of(vessel), day)
+         row = (
+             vessel.imo,
+-            vessel.name,
++            neutralise_formula(vessel.name),
+             vessel.flag,
+             vessel.built_year,
+             result.score,

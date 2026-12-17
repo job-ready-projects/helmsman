@@ -1,0 +1,14 @@
+diff --git a/services/risk-api/src/risk_api/api/history.py b/services/risk-api/src/risk_api/api/history.py
+index c133a2ced20f2486ee6e05b64b94678655558df7..6d74dc11d36075572e9bc7d5a1efd5a5ed52d1c1 100644
+--- a/services/risk-api/src/risk_api/api/history.py
++++ b/services/risk-api/src/risk_api/api/history.py
+@@ -20,7 +20,8 @@ class ScorePoint(BaseModel):
+ 
+ 
+ def month_end(year: int, month: int) -> date:
+-    return date(year, month + 1, 1) - timedelta(days=1)
++    first_of_next = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
++    return first_of_next - timedelta(days=1)
+ 
+ 
+ def month_ends(start: date, end: date) -> list[date]:

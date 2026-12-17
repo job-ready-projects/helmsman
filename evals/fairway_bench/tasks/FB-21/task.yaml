@@ -1,0 +1,12 @@
+id: FB-21
+title: 'fix(api): band counts include empty bands'
+category: bug
+service: services/risk-api
+language: python
+base_commit: 85be8190a9c42322f5132d1243baa8812b4565be
+gold_commit: cd9022f21df3e38d3e653dc2bcf2ef7655a4e0e9
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/stats.py
+hidden_tests:
+- services/risk-api/tests/test_stats.py

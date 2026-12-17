@@ -1,0 +1,45 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 2f0e45be72924ac6c089b336f2659b6ef2cef944..91490305b1327466e53857deb52e0a0a924df531 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -610,6 +610,7 @@
+     },
+     "/vessels": {
+       "get": {
++        "description": "Pagination: the `X-Total-Count` header carries the number of matching vessels.",
+         "operationId": "list_vessels_vessels_get",
+         "parameters": [
+           {
+diff --git a/services/risk-api/src/risk_api/api/vessels.py b/services/risk-api/src/risk_api/api/vessels.py
+index 43cfcd2bad549d70778f84d948646d6d4e258723..c2786d074e217db1918885f96736331b8873308e 100644
+--- a/services/risk-api/src/risk_api/api/vessels.py
++++ b/services/risk-api/src/risk_api/api/vessels.py
+@@ -1,7 +1,7 @@
+ from typing import Annotated
+ 
+-from fastapi import APIRouter, HTTPException, Query
+-from sqlalchemy import select
++from fastapi import APIRouter, HTTPException, Query, Response
++from sqlalchemy import func, select
+ 
+ from risk_api.api.deps import SessionDep, VesselDep
+ from risk_api.models import Detention, PortCall, SanctionsHit, Vessel
+@@ -32,6 +32,7 @@ def create_vessel(body: VesselIn, session: SessionDep) -> Vessel:
+ @router.get("", response_model=list[VesselOut])
+ def list_vessels(
+     session: SessionDep,
++    response: Response,
+     flag: Annotated[str | None, Query(min_length=2, max_length=2)] = None,
+     name: Annotated[
+         str | None, Query(min_length=2, max_length=120, description="Case-insensitive substring")
+@@ -39,7 +40,10 @@ def list_vessels(
+     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+     offset: Annotated[int, Query(ge=0)] = 0,
+ ) -> list[Vessel]:
++    """Pagination: the `X-Total-Count` header carries the number of matching vessels."""
+     query = select(Vessel).order_by(Vessel.imo).limit(limit).offset(offset)
++    total = session.scalar(select(func.count()).select_from(Vessel))
++    response.headers["X-Total-Count"] = str(total)
+     if flag is not None:
+         query = query.where(Vessel.flag == flag.upper())
+     if name is not None:

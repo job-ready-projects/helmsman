@@ -1,0 +1,12 @@
+id: FB-27
+title: 'fix(api): cap batch scoring at 100 IMOs'
+category: security
+service: services/risk-api
+language: python
+base_commit: 0140b70dce51dfd502d2e7aad729ca7586c7c9d4
+gold_commit: 85f6325c074cc0af03eab4e9a5082db602f5c9fe
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/batch.py
+hidden_tests:
+- services/risk-api/tests/test_batch_scores.py

@@ -1,0 +1,13 @@
+diff --git a/services/risk-api/src/risk_api/rules/scoring.py b/services/risk-api/src/risk_api/rules/scoring.py
+index cc26fd019b06f68313050a0e6c85b5449f59329b..873635833579b9bd17a8404c5ba45aee49fe274f 100644
+--- a/services/risk-api/src/risk_api/rules/scoring.py
++++ b/services/risk-api/src/risk_api/rules/scoring.py
+@@ -125,7 +125,7 @@ def sanctions_factor(sanctions: tuple[SanctionsRecord, ...], as_of: date) -> Fac
+ def flag_change_factor(flag_change_dates: tuple[date, ...], as_of: date) -> Factor:
+     """Re-flagging repeatedly in a short time ("flag hopping") is a known evasion pattern."""
+     cutoff = as_of - FLAG_CHANGE_WINDOW
+-    recent = sum(1 for d in flag_change_dates if d >= cutoff)
++    recent = sum(1 for d in flag_change_dates if cutoff <= d <= as_of)
+     points = FLAG_HOPPING_POINTS if recent >= FLAG_HOPPING_CHANGES else 0
+     return Factor("flag_changes", points, f"{recent} flag change(s) in the last 24 months")
+ 

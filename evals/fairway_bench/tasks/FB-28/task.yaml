@@ -1,0 +1,18 @@
+id: FB-28
+title: 'refactor: one scoring service instead of six copies'
+category: refactor
+service: services/risk-api
+language: python
+base_commit: 85f6325c074cc0af03eab4e9a5082db602f5c9fe
+gold_commit: 690749e1cf6d4f32daafa5d557455ee5a5e428ff
+gold_files:
+- services/risk-api/src/risk_api/api/batch.py
+- services/risk-api/src/risk_api/api/exports.py
+- services/risk-api/src/risk_api/api/history.py
+- services/risk-api/src/risk_api/api/scores.py
+- services/risk-api/src/risk_api/api/stats.py
+- services/risk-api/src/risk_api/api/watchlist.py
+- services/risk-api/src/risk_api/services/__init__.py
+- services/risk-api/src/risk_api/services/scoring.py
+hidden_tests:
+- services/risk-api/tests/test_scoring_service.py

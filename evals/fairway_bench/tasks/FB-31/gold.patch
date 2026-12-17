@@ -1,0 +1,181 @@
+diff --git a/services/risk-api/src/risk_api/api/batch.py b/services/risk-api/src/risk_api/api/batch.py
+index 7a791dab7e5bd6168a104b0dfb18bb537adc4b35..e9c28329fa4f56e89035c64e35df87d3713bcfc6 100644
+--- a/services/risk-api/src/risk_api/api/batch.py
++++ b/services/risk-api/src/risk_api/api/batch.py
+@@ -1,9 +1,9 @@
+-from datetime import UTC, date, datetime
++from datetime import date
+ 
+ from fastapi import APIRouter
+ from pydantic import BaseModel, Field
+ 
+-from risk_api.api.deps import SessionDep
++from risk_api.api.deps import SessionDep, TodayDep
+ from risk_api.models import Vessel
+ from risk_api.schemas import RiskScoreOut
+ from risk_api.services.scoring import score_for, to_response
+@@ -24,12 +24,12 @@ class BatchScoreOut(BaseModel):
+ 
+ 
+ @router.post("/risk-scores/batch", response_model=BatchScoreOut)
+-def batch_risk_scores(body: BatchScoreIn, session: SessionDep) -> BatchScoreOut:
++def batch_risk_scores(body: BatchScoreIn, session: SessionDep, today: TodayDep) -> BatchScoreOut:
+     """Score many vessels in one call. Results keep the order of the request.
+ 
+     Each IMO is scored once, at its first position, however often it is repeated.
+     """
+-    day = body.as_of or datetime.now(UTC).date()
++    day = body.as_of or today
+     scores: list[RiskScoreOut] = []
+     not_found: list[int] = []
+     for imo in dict.fromkeys(body.imos):
+diff --git a/services/risk-api/src/risk_api/api/deps.py b/services/risk-api/src/risk_api/api/deps.py
+index 3af234b0712b65c15499c95d8be9acccc8167f32..c7d60dc4657e12d6c27cdeda63ae4aca40197cea 100644
+--- a/services/risk-api/src/risk_api/api/deps.py
++++ b/services/risk-api/src/risk_api/api/deps.py
+@@ -1,4 +1,5 @@
+ from collections.abc import Iterator
++from datetime import UTC, date, datetime
+ from typing import Annotated
+ 
+ from fastapi import Depends, HTTPException, Request
+@@ -15,6 +16,14 @@ def get_session(request: Request) -> Iterator[Session]:
+ SessionDep = Annotated[Session, Depends(get_session)]
+ 
+ 
++def get_today() -> date:
++    """Today's date in UTC. Endpoints use this, never the clock directly, so tests can pin it."""
++    return datetime.now(UTC).date()
++
++
++TodayDep = Annotated[date, Depends(get_today)]
++
++
+ def get_vessel(imo: int, session: SessionDep) -> Vessel:
+     vessel = session.get(Vessel, imo)
+     if vessel is None:
+diff --git a/services/risk-api/src/risk_api/api/exports.py b/services/risk-api/src/risk_api/api/exports.py
+index 3cba5daafeacf4658483cd9a5f797e69304c1daa..18fe6b5bf6dae0685f29e58954b1408b071eb8b3 100644
+--- a/services/risk-api/src/risk_api/api/exports.py
++++ b/services/risk-api/src/risk_api/api/exports.py
+@@ -1,13 +1,13 @@
+ import csv
+ import io
+-from datetime import UTC, date, datetime
++from datetime import date
+ from typing import Annotated
+ 
+ from fastapi import APIRouter, Query
+ from fastapi.responses import PlainTextResponse
+ from sqlalchemy import select
+ 
+-from risk_api.api.deps import SessionDep
++from risk_api.api.deps import SessionDep, TodayDep
+ from risk_api.models import Vessel
+ from risk_api.services.scoring import score_for
+ 
+@@ -25,10 +25,11 @@ def neutralise_formula(value: str) -> str:
+ @router.get("/vessels.csv", response_class=PlainTextResponse)
+ def export_vessels_csv(
+     session: SessionDep,
++    today: TodayDep,
+     as_of: Annotated[date | None, Query()] = None,
+ ) -> PlainTextResponse:
+     """Every vessel with its score, one row per vessel, ordered by IMO."""
+-    day = as_of or datetime.now(UTC).date()
++    day = as_of or today
+     buffer = io.StringIO()
+     writer = csv.writer(buffer, lineterminator="\r\n")
+     writer.writerow(COLUMNS)
+diff --git a/services/risk-api/src/risk_api/api/scores.py b/services/risk-api/src/risk_api/api/scores.py
+index 75614b03cff29382cf0f568c56c77afb903deb04..7b9857969f901455bf0a27f07e691f25a88f72a1 100644
+--- a/services/risk-api/src/risk_api/api/scores.py
++++ b/services/risk-api/src/risk_api/api/scores.py
+@@ -1,9 +1,9 @@
+-from datetime import UTC, date, datetime
++from datetime import date
+ from typing import Annotated
+ 
+ from fastapi import APIRouter, Query
+ 
+-from risk_api.api.deps import VesselDep
++from risk_api.api.deps import TodayDep, VesselDep
+ from risk_api.schemas import RiskScoreOut
+ from risk_api.services.scoring import score_for, to_response
+ 
+@@ -13,6 +13,7 @@ router = APIRouter(prefix="/vessels", tags=["risk"])
+ @router.get("/{imo}/risk-score", response_model=RiskScoreOut)
+ def read_risk_score(
+     vessel: VesselDep,
++    today: TodayDep,
+     as_of: Annotated[
+         date | None, Query(description="Score as of this date. Defaults to today (UTC).")
+     ] = None,
+@@ -20,5 +21,5 @@ def read_risk_score(
+         bool, Query(description="Include factors that contributed no points.")
+     ] = True,
+ ) -> RiskScoreOut:
+-    day = as_of or datetime.now(UTC).date()
++    day = as_of or today
+     return to_response(vessel.imo, score_for(vessel, day), include_zero=include_zero)
+diff --git a/services/risk-api/src/risk_api/api/stats.py b/services/risk-api/src/risk_api/api/stats.py
+index 6c8456a363b0cb009df399eaa502e25adf0c25fa..9eba963d636c0830c3fe9291d32f55a82c35539f 100644
+--- a/services/risk-api/src/risk_api/api/stats.py
++++ b/services/risk-api/src/risk_api/api/stats.py
+@@ -1,11 +1,11 @@
+ from collections import Counter
+-from datetime import UTC, date, datetime
++from datetime import date
+ from typing import Annotated
+ 
+ from fastapi import APIRouter, Query
+ from sqlalchemy import select
+ 
+-from risk_api.api.deps import SessionDep
++from risk_api.api.deps import SessionDep, TodayDep
+ from risk_api.models import Vessel
+ from risk_api.rules.scoring import RiskBand
+ from risk_api.services.scoring import score_for
+@@ -16,9 +16,10 @@ router = APIRouter(prefix="/stats", tags=["stats"])
+ @router.get("/bands")
+ def band_counts(
+     session: SessionDep,
++    today: TodayDep,
+     as_of: Annotated[date | None, Query()] = None,
+ ) -> dict[str, int]:
+     """How many vessels fall in each risk band. Every band is present, lowest first."""
+-    day = as_of or datetime.now(UTC).date()
++    day = as_of or today
+     counts = Counter(score_for(v, day).band.value for v in session.scalars(select(Vessel)))
+     return {band.value: counts[band.value] for band in RiskBand}
+diff --git a/services/risk-api/src/risk_api/api/watchlist.py b/services/risk-api/src/risk_api/api/watchlist.py
+index f64e34dc0d2d505a0911bd1a609265e5e4f4e354..250427af896222dd3244e6873b72499aae31c3e0 100644
+--- a/services/risk-api/src/risk_api/api/watchlist.py
++++ b/services/risk-api/src/risk_api/api/watchlist.py
+@@ -1,11 +1,11 @@
+-from datetime import UTC, date, datetime
++from datetime import date
+ from typing import Annotated
+ 
+ from fastapi import APIRouter, HTTPException, Query
+ from pydantic import BaseModel, Field
+ from sqlalchemy import select
+ 
+-from risk_api.api.deps import SessionDep
++from risk_api.api.deps import SessionDep, TodayDep
+ from risk_api.models import Vessel, WatchlistEntry
+ from risk_api.rules.scoring import RiskBand
+ from risk_api.services.scoring import score_for
+@@ -40,10 +40,11 @@ def watch_vessel(body: WatchIn, session: SessionDep) -> dict[str, int]:
+ @router.get("", response_model=list[WatchOut])
+ def read_watchlist(
+     session: SessionDep,
++    today: TodayDep,
+     as_of: Annotated[date | None, Query()] = None,
+ ) -> list[WatchOut]:
+     """Watched vessels with their current score, highest risk first."""
+-    day = as_of or datetime.now(UTC).date()
++    day = as_of or today
+     rows = []
+     for entry in session.scalars(select(WatchlistEntry)):
+         result = score_for(entry.vessel, day)

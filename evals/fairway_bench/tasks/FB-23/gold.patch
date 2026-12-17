@@ -1,0 +1,24 @@
+diff --git a/services/risk-api/src/risk_api/schemas.py b/services/risk-api/src/risk_api/schemas.py
+index 1cc95df8b330803af39e23e3df85de56324ee07c..4cff72ae7875a0800735ce292a0efc9908073af2 100644
+--- a/services/risk-api/src/risk_api/schemas.py
++++ b/services/risk-api/src/risk_api/schemas.py
+@@ -92,12 +92,17 @@ class PortCallOut(_Out):
+ KNOWN_SANCTIONS_LISTS = ("OFAC SDN", "EU", "UK OFSI", "UN")
+ 
+ 
++_CANONICAL_LISTS = {name.casefold(): name for name in KNOWN_SANCTIONS_LISTS}
++
++
+ def _known_list(value: str) -> str:
+-    if value not in KNOWN_SANCTIONS_LISTS:
++    """Match list names case-insensitively and store the canonical spelling."""
++    canonical = _CANONICAL_LISTS.get(" ".join(value.split()).casefold())
++    if canonical is None:
+         raise ValueError(
+             f"unknown sanctions list; expected one of {', '.join(KNOWN_SANCTIONS_LISTS)}"
+         )
+-    return value
++    return canonical
+ 
+ 
+ SanctionsList = Annotated[str, AfterValidator(_known_list)]

@@ -1,0 +1,11 @@
+id: FB-19
+title: 'fix(api): 409 when adding a vessel to the watchlist twice'
+category: bug
+service: services/risk-api
+language: python
+base_commit: 4eb431e8c1db07d17d388e1081582edb28deba13
+gold_commit: 2a3639e362a83a2374602cac096a578835694e0e
+gold_files:
+- services/risk-api/src/risk_api/api/watchlist.py
+hidden_tests:
+- services/risk-api/tests/test_watchlist.py

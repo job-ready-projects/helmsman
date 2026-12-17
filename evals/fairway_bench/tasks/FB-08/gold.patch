@@ -1,0 +1,41 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 0fdf9575651c44a4be63418c178c7692a3d3f259..cb0100279f78407886d6d0c977f74d99edeb1e56 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -310,8 +310,6 @@
+             "title": "Delisted On"
+           },
+           "list_name": {
+-            "maxLength": 80,
+-            "minLength": 1,
+             "title": "List Name",
+             "type": "string"
+           },
+diff --git a/services/risk-api/src/risk_api/schemas.py b/services/risk-api/src/risk_api/schemas.py
+index 85dc73c3defe22eb7bf3f5e59ecbcd2c9ed26745..bc067b9e10f63c9dd5c06bdfbf970cbee19683c1 100644
+--- a/services/risk-api/src/risk_api/schemas.py
++++ b/services/risk-api/src/risk_api/schemas.py
+@@ -89,8 +89,22 @@ class PortCallOut(_Out):
+     departed_on: date | None
+ 
+ 
++KNOWN_SANCTIONS_LISTS = ("OFAC SDN", "EU", "UK OFSI", "UN")
++
++
++def _known_list(value: str) -> str:
++    if value not in KNOWN_SANCTIONS_LISTS:
++        raise ValueError(
++            f"unknown sanctions list; expected one of {', '.join(KNOWN_SANCTIONS_LISTS)}"
++        )
++    return value
++
++
++SanctionsList = Annotated[str, AfterValidator(_known_list)]
++
++
+ class SanctionsHitIn(BaseModel):
+-    list_name: str = Field(min_length=1, max_length=80)
++    list_name: SanctionsList
+     listed_on: date
+     delisted_on: date | None = None
+ 
