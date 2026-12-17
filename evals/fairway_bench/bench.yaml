@@ -1,0 +1,19 @@
+# How Fairway-Bench builds and checks tasks for the Fairway repo.
+repo_url: https://github.com/job-ready-projects/fairway.git
+task_id_pattern: '^FB-\d{2}$'
+services:
+  - path: services/risk-api
+    language: python
+    tests_dir: tests
+    setup: [uv, sync, --frozen, --quiet]
+    run_hidden: [uv, run, --frozen, pytest, -q, -p, no:cacheprovider, "{hidden}"]
+    run_full: [uv, run, --frozen, pytest, -q, -p, no:cacheprovider]
+    timeout_s: 600
+  - path: services/ais-ingest
+    language: csharp
+    tests_dir: tests
+    setup: [dotnet, restore, --verbosity, quiet]
+    # The test project is compiled as a whole, so "hidden" and "full" are the same run.
+    run_hidden: [dotnet, test, --no-restore, --verbosity, quiet]
+    run_full: [dotnet, test, --no-restore, --verbosity, quiet]
+    timeout_s: 900
