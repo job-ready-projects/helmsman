@@ -7,26 +7,26 @@ Re-scored when a milestone lands. Strength scale:
 - **Partial**: built, not measured, or measured on a toy.
 - **Strong**: built, measured, and the evidence link works.
 
-Last scored: 2026-12-17 (H0 in progress). Nothing is Strong until there is a
-link in the evidence column.
+Last scored: 2026-12-17 (H0 complete, pending merge). Nothing is Strong until
+there is a link in the evidence column.
 
 ## Essential (Project 1: Helmsman)
 
 | Job qualification | Application evidence | Strength |
 |---|---|---|
 | Production agentic pipelines | Twelve-step state machine running on Azure; a real issue -> draft PR run with trace | Planned (H1, H4) |
-| Strong typed Python | Pydantic models at every model boundary, mypy strict in CI, Hypothesis tests for the state machine | Planned (H1) |
+| Strong typed Python | Pydantic models at every model boundary, mypy strict in CI, Hypothesis tests for the state machine. So far: `helmsman.bench` (typed models, mypy strict, 22 tests) and Fairway risk-api (mypy strict, 131 tests) | Partial (H0 tooling only; agent code from H1) |
 | Orchestration frameworks | Claude Agent SDK implementation + bake-off ADR against LangGraph and Microsoft Agent Framework on the same tasks | Planned (H1, H5) |
 | Prompt engineering as versioned, tested artefacts | `prompts/<agent>/<version>.md`, pinned manifest, smoke eval gate on prompt PRs | Planned (H1, H3) |
 | Tool calling | Developer Agent tools with allowlist hooks; `tool_calls` audit table; adversarial tool-call tests | Planned (H1, H2) |
 | RAG measured by recall@k | Tree-sitter chunking, hybrid search, 50-query set with recall@5/10 and MRR; RAG-vs-grep ablation | Planned (H3) |
 | Structured outputs | Grooming, plan, security and AC verdicts as validated schemas; contract tests on recorded responses | Planned (H1, H2) |
-| Agent eval, monitoring, reliability | Fairway-Bench report (resolved rate, pass^3, cost, p95), SigNoz dashboards, failure taxonomy | Planned (H3, H4) |
+| Agent eval, monitoring, reliability | Fairway-Bench report (resolved rate, pass^3, cost, p95), SigNoz dashboards, failure taxonomy. So far: the benchmark itself, 40 tasks each validated mechanically ([validation report](../evals/fairway_bench/reports/validation.md)) | Partial (benchmark ready; no agent results yet) |
 | Deterministic-vs-AI judgment | Decision record per step: why code, why model, what checks the model | Planned (H1, H2) |
 | AI in code review / tests / CI / PRs | Regression Test Agent, security review agent, AC validation, eval gate in CI, templated draft PRs | Planned (H2, H3) |
 | Azure with cost / latency / reliability | Bicep, OIDC deploys, Service Bus with DLQ, Container Apps Jobs, cost report, runbook | Planned (H4) |
 | Vector DB + embedding pipeline | Azure AI Search index (pgvector locally), incremental re-index on push | Planned (H3) |
-| Some C# / .NET | `ais-ingest` worker in Fairway; 8 bench tasks touch .NET; results split by language | Planned (H0, H5) |
+| Some C# / .NET | `ais-ingest` .NET 8 worker in Fairway (nullable, warnings as errors, 39 xUnit tests); 8 bench tasks in C#; results split by language at H5 | Partial (built; agent results by language at H5) |
 
 ## Advantages (Project 2: Shipyard)
 
@@ -43,5 +43,5 @@ link in the evidence column.
 
 | Item | Evidence | Strength |
 |---|---|---|
-| Realistic target codebase | `fairway` repo: FastAPI risk-api, .NET worker, tests, OpenAPI, ADRs | Partial (first slice of risk-api, local only) |
-| Fairway-Bench, 40 validated tasks | Validation report: gold passes, base fails, for all 40 | None |
+| Realistic target codebase | `fairway` repo: FastAPI risk-api (26 API operations, committed OpenAPI spec), .NET 8 worker, CI on SQLite + Postgres 16 + .NET, 2 ADRs, 52 commits | Strong once the Fairway PRs merge |
+| Fairway-Bench, 40 validated tasks | `evals/fairway_bench/`, [validation report](../evals/fairway_bench/reports/validation.md), [ADR 0002](adr/0002-fairway-bench-design.md) | Strong once merged |

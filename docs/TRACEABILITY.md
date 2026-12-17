@@ -15,12 +15,14 @@ framework, TS TypeScript, ADOPT enablement.
 
 | Built item | Proves | Evidence | Status |
 |---|---|---|---|
-| risk-api rules module (pure, typed, dated inputs) | PY; gives bench tasks with exact expected values | `fairway/services/risk-api/src/risk_api/rules/`, unit tests | first slice done |
-| risk-api endpoints (~15) + OpenAPI | PY; realistic target for PIPE | OpenAPI spec, API tests | 8 of ~15 |
-| ais-ingest .NET 8 worker | NET | worker + xUnit tests | todo |
-| Fairway ADRs | JUDG (engineering judgment in general) | `fairway/docs/adr/` | 1 written |
-| Fairway-Bench 40 tasks | EVAL | `helmsman/evals/fairway_bench/`, validation report | todo |
-| Bench validator (gold passes, base fails) | EVAL; rule 2 "every claim is measured" | script + CI job output | todo |
+| risk-api rules module (pure, typed, dated inputs, `ScoringPolicy`) | PY; gives bench tasks with exact expected values | `fairway/services/risk-api/src/risk_api/rules/`, unit tests | done |
+| risk-api endpoints + committed OpenAPI spec | PY; realistic target for PIPE | `openapi.json`, a test that fails when it is stale | done (26 operations) |
+| Fairway CI: SQLite, Postgres 16, .NET | PY, NET; the bench's tests are trustworthy | `fairway/.github/workflows/ci.yml` | done, not yet run on GitHub |
+| ais-ingest .NET 8 worker | NET | worker + 39 xUnit tests | done |
+| Fairway ADRs | JUDG (engineering judgment in general) | `fairway/docs/adr/` | 2 written |
+| Fairway-Bench 40 tasks (15/15/5/5, 8 C#) | EVAL | `evals/fairway_bench/tasks/`, issue texts | done |
+| Bench extractor and validator (`helmsman-bench`) | EVAL, PY; rule 2 "every claim is measured" | `src/helmsman/bench/`, 22 tests, validation report | done |
+| Bench design ADR | JUDG | `docs/adr/0002-fairway-bench-design.md` | done |
 
 ## H1 to H6, S1 to S5
 
