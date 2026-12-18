@@ -1,0 +1,11 @@
+id: FB-33
+title: 'fix(ais-ingest): pick the nearest port when geofences overlap'
+category: bug
+service: services/ais-ingest
+language: csharp
+base_commit: d298fe07c82fb3c0f86046ecab99b432e76a0ff0
+gold_commit: 2a9adf6ad3f50326012e13e991a9229779778683
+gold_files:
+- services/ais-ingest/src/AisIngest/PortCatalog.cs
+hidden_tests:
+- services/ais-ingest/tests/AisIngest.Tests/GeoTests.cs

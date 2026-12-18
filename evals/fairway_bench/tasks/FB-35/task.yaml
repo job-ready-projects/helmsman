@@ -1,0 +1,11 @@
+id: FB-35
+title: 'feat(ais-ingest): skip redelivered messages'
+category: feature
+service: services/ais-ingest
+language: csharp
+base_commit: 898cae54f6652efdc7256ed17ec82d57ce34be0d
+gold_commit: 23988e48c5a08b717038398802e00d833260bb7a
+gold_files:
+- services/ais-ingest/src/AisIngest/IngestPipeline.cs
+hidden_tests:
+- services/ais-ingest/tests/AisIngest.Tests/IngestPipelineTests.cs

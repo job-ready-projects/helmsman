@@ -1,0 +1,11 @@
+id: FB-23
+title: 'fix(api): match sanctions list names case-insensitively'
+category: bug
+service: services/risk-api
+language: python
+base_commit: 6bb4279f8a8dce339436c820d9c65a253dbec6ca
+gold_commit: bde3cb175f1ee56fb2b1806e5bdb11b8b1a233a7
+gold_files:
+- services/risk-api/src/risk_api/schemas.py
+hidden_tests:
+- services/risk-api/tests/test_sanctions_lists.py

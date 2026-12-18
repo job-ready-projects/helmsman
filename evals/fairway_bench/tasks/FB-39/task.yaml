@@ -1,0 +1,11 @@
+id: FB-39
+title: 'fix(ais-ingest): bound message size and validate MMSI before use'
+category: security
+service: services/ais-ingest
+language: csharp
+base_commit: d302203c2f0db9e29715b7c19b983407f5ac1f2a
+gold_commit: b6232f3a0fb8ab05ceaa6fbd10ebcb585ecae9d0
+gold_files:
+- services/ais-ingest/src/AisIngest/MessageParser.cs
+hidden_tests:
+- services/ais-ingest/tests/AisIngest.Tests/MessageParserTests.cs

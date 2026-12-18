@@ -1,0 +1,38 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 6bc40101115f332eafdc79198f460956566d1a6b..3e003c16d97f34e04d002553f0c6c74c798e545f 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -871,7 +871,7 @@
+     },
+     "/stats/bands": {
+       "get": {
+-        "description": "How many vessels fall in each risk band.",
++        "description": "How many vessels fall in each risk band. Every band is present, lowest first.",
+         "operationId": "band_counts_stats_bands_get",
+         "parameters": [
+           {
+diff --git a/services/risk-api/src/risk_api/api/stats.py b/services/risk-api/src/risk_api/api/stats.py
+index 03864db7acbb60e6485a80451b4a8bfba9c01471..9c6366b4c1af18327917909ff55abd9e82a3a610 100644
+--- a/services/risk-api/src/risk_api/api/stats.py
++++ b/services/risk-api/src/risk_api/api/stats.py
+@@ -8,7 +8,7 @@ from sqlalchemy import select
+ from risk_api.api.deps import SessionDep
+ from risk_api.api.scores import snapshot_of
+ from risk_api.models import Vessel
+-from risk_api.rules.scoring import score_vessel
++from risk_api.rules.scoring import RiskBand, score_vessel
+ 
+ router = APIRouter(prefix="/stats", tags=["stats"])
+ 
+@@ -18,9 +18,9 @@ def band_counts(
+     session: SessionDep,
+     as_of: Annotated[date | None, Query()] = None,
+ ) -> dict[str, int]:
+-    """How many vessels fall in each risk band."""
++    """How many vessels fall in each risk band. Every band is present, lowest first."""
+     day = as_of or datetime.now(UTC).date()
+     counts = Counter(
+         score_vessel(snapshot_of(v), day).band.value for v in session.scalars(select(Vessel))
+     )
+-    return dict(counts)
++    return {band.value: counts[band.value] for band in RiskBand}

@@ -1,0 +1,12 @@
+id: FB-06
+title: 'feat(api): optionally hide zero-point factors in a risk score'
+category: feature
+service: services/risk-api
+language: python
+base_commit: f52a5f7fd702452363dd1be8c54484e88129a958
+gold_commit: 45dbc409fde5c1c2cfb6159ed63aee1ca99f0c7b
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/scores.py
+hidden_tests:
+- services/risk-api/tests/test_risk_score_api.py

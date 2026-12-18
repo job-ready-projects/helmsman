@@ -1,0 +1,16 @@
+id: FB-31
+title: 'refactor(api): inject today''s date instead of reading the clock'
+category: refactor
+service: services/risk-api
+language: python
+base_commit: 15806e00ae7ce1e08495ea79d3b82ebc126616d9
+gold_commit: 78b1cbe9434b7cd183fa0204a618367f8f5f895d
+gold_files:
+- services/risk-api/src/risk_api/api/batch.py
+- services/risk-api/src/risk_api/api/deps.py
+- services/risk-api/src/risk_api/api/exports.py
+- services/risk-api/src/risk_api/api/scores.py
+- services/risk-api/src/risk_api/api/stats.py
+- services/risk-api/src/risk_api/api/watchlist.py
+hidden_tests:
+- services/risk-api/tests/test_today_dependency.py

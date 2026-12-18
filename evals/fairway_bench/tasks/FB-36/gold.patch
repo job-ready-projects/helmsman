@@ -1,0 +1,28 @@
+diff --git a/services/ais-ingest/src/AisIngest/MessageParser.cs b/services/ais-ingest/src/AisIngest/MessageParser.cs
+index 1d286151e0e4b89086682781e11a5116a27c7e9d..aa2e77863dbc9f6f1f328eb206802677e0052297 100644
+--- a/services/ais-ingest/src/AisIngest/MessageParser.cs
++++ b/services/ais-ingest/src/AisIngest/MessageParser.cs
+@@ -32,7 +32,8 @@ public static class MessageParser
+             || dto.Lat is null
+             || dto.Lon is null
+             || dto.Sog is null
+-            || dto.Timestamp is null)
++            || dto.Timestamp is null
++            || !IsUsablePosition(dto.Lat.Value, dto.Lon.Value))
+         {
+             return false;
+         }
+@@ -48,6 +49,13 @@ public static class MessageParser
+         return true;
+     }
+ 
++    /// <summary>
++    /// AIS sends latitude 91 and longitude 181 for "position not available".
++    /// Those, and anything else outside the valid range, carry no position.
++    /// </summary>
++    private static bool IsUsablePosition(double lat, double lon) =>
++        lat is >= -90 and <= 90 && lon is >= -180 and <= 180;
++
+     private sealed record RawMessage(
+         string? MessageId,
+         string? Mmsi,

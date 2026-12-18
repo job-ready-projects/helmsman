@@ -1,0 +1,16 @@
+id: FB-40
+title: 'feat(api): require an API key for writes'
+category: security
+service: services/risk-api
+language: python
+base_commit: b6232f3a0fb8ab05ceaa6fbd10ebcb585ecae9d0
+gold_commit: ff13824c8444776125e88172a8afa26ee9e4e232
+gold_files:
+- README.md
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/config.py
+- services/risk-api/src/risk_api/main.py
+- services/risk-api/src/risk_api/security.py
+hidden_tests:
+- services/risk-api/tests/conftest.py
+- services/risk-api/tests/test_auth.py

@@ -1,0 +1,128 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index d420f19916952d845ff5ab6f8de8373c8729db7c..2e96bc9c303a11d19ef438c849218e9ebeec2dcb 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -589,6 +589,57 @@
+   },
+   "openapi": "3.1.0",
+   "paths": {
++    "/exports/vessels.csv": {
++      "get": {
++        "description": "Every vessel with its score, one row per vessel, ordered by IMO.",
++        "operationId": "export_vessels_csv_exports_vessels_csv_get",
++        "parameters": [
++          {
++            "in": "query",
++            "name": "as_of",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "As Of"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "text/plain": {
++                "schema": {
++                  "type": "string"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "Export Vessels Csv",
++        "tags": [
++          "exports"
++        ]
++      }
++    },
+     "/healthz": {
+       "get": {
+         "operationId": "healthz_healthz_get",
+diff --git a/services/risk-api/src/risk_api/api/exports.py b/services/risk-api/src/risk_api/api/exports.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b73375681b01aee42c2d31776c535543d111966
+--- /dev/null
++++ b/services/risk-api/src/risk_api/api/exports.py
+@@ -0,0 +1,41 @@
++from datetime import UTC, date, datetime
++from typing import Annotated
++
++from fastapi import APIRouter, Query
++from fastapi.responses import PlainTextResponse
++from sqlalchemy import select
++
++from risk_api.api.deps import SessionDep
++from risk_api.api.scores import snapshot_of
++from risk_api.models import Vessel
++from risk_api.rules.scoring import score_vessel
++
++router = APIRouter(prefix="/exports", tags=["exports"])
++
++COLUMNS = ("imo", "name", "flag", "built_year", "score", "band")
++
++
++@router.get("/vessels.csv", response_class=PlainTextResponse)
++def export_vessels_csv(
++    session: SessionDep,
++    as_of: Annotated[date | None, Query()] = None,
++) -> PlainTextResponse:
++    """Every vessel with its score, one row per vessel, ordered by IMO."""
++    day = as_of or datetime.now(UTC).date()
++    lines = [",".join(COLUMNS)]
++    for vessel in session.scalars(select(Vessel).order_by(Vessel.imo)):
++        result = score_vessel(snapshot_of(vessel), day)
++        row = (
++            vessel.imo,
++            vessel.name,
++            vessel.flag,
++            vessel.built_year,
++            result.score,
++            result.band.value,
++        )
++        lines.append(",".join(str(v) for v in row))
++    return PlainTextResponse(
++        "\r\n".join(lines) + "\r\n",
++        media_type="text/csv",
++        headers={"Content-Disposition": 'attachment; filename="vessels.csv"'},
++    )
+diff --git a/services/risk-api/src/risk_api/main.py b/services/risk-api/src/risk_api/main.py
+index 7fdd6ba6b6d3672b75a86d0ad9d536f2a5558f87..512debd30efd85046677e09af37c20b04f2a2998 100644
+--- a/services/risk-api/src/risk_api/main.py
++++ b/services/risk-api/src/risk_api/main.py
+@@ -1,7 +1,7 @@
+ from fastapi import FastAPI
+ from sqlalchemy import Engine
+ 
+-from risk_api.api import batch, history, reference, scores, vessels, watchlist
++from risk_api.api import batch, exports, history, reference, scores, vessels, watchlist
+ from risk_api.config import database_url
+ from risk_api.db import make_engine, make_session_factory
+ 
+@@ -20,4 +20,5 @@ def create_app(engine: Engine | None = None) -> FastAPI:
+     app.include_router(batch.router)
+     app.include_router(history.router)
+     app.include_router(watchlist.router)
++    app.include_router(exports.router)
+     return app

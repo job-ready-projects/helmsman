@@ -1,0 +1,114 @@
+diff --git a/services/risk-api/src/risk_api/reference/__init__.py b/services/risk-api/src/risk_api/reference/__init__.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a37ead9292ae059f5945dc636f1f694da9b2f9b2
+--- /dev/null
++++ b/services/risk-api/src/risk_api/reference/__init__.py
+@@ -0,0 +1,26 @@
++"""Reference data (flag lists, high-risk ports), loaded once from reference.json."""
++
++import json
++from dataclasses import dataclass
++from functools import cache
++from importlib.resources import files
++
++
++@dataclass(frozen=True)
++class ReferenceData:
++    white_flags: frozenset[str]
++    grey_flags: frozenset[str]
++    black_flags: frozenset[str]
++    high_risk_ports: frozenset[str]
++
++
++@cache
++def load_reference() -> ReferenceData:
++    raw = json.loads(files(__name__).joinpath("reference.json").read_text(encoding="utf-8"))
++    lists = raw["flag_lists"]
++    return ReferenceData(
++        white_flags=frozenset(lists["white"]),
++        grey_flags=frozenset(lists["grey"]),
++        black_flags=frozenset(lists["black"]),
++        high_risk_ports=frozenset(raw["high_risk_ports"]),
++    )
+diff --git a/services/risk-api/src/risk_api/reference/reference.json b/services/risk-api/src/risk_api/reference/reference.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f37e08fbea784b27e06c982bfff87682c735b691
+--- /dev/null
++++ b/services/risk-api/src/risk_api/reference/reference.json
+@@ -0,0 +1,9 @@
++{
++  "_note": "Illustrative reference data for Fairway, not a copy of any authority's published list.",
++  "flag_lists": {
++    "white": ["BS", "DE", "DK", "GB", "GR", "JP", "LR", "MH", "MT", "NL", "NO", "SG"],
++    "grey": ["BZ", "CK", "KN", "PA", "PW", "VC", "VU"],
++    "black": ["CM", "KM", "MD", "SL", "TG", "TZ"]
++  },
++  "high_risk_ports": ["IRBND", "KPNAM", "LYBEN", "RUNVS", "SYLTK", "VEPLC"]
++}
+diff --git a/services/risk-api/src/risk_api/rules/flags.py b/services/risk-api/src/risk_api/rules/flags.py
+index 78ad25fd7cb52235a90ed9cce32221d190b6c757..508fbd1b51a6e8ce57420b0953d1ea3f32c43a00 100644
+--- a/services/risk-api/src/risk_api/rules/flags.py
++++ b/services/risk-api/src/risk_api/rules/flags.py
+@@ -2,12 +2,13 @@
+ 
+ Modelled on the port-state-control idea of white, grey and black lists: flags
+ whose ships are detained more often than expected land on the grey or black
+-list. The lists here are illustrative reference data for Fairway, not a copy of
+-any authority's published list.
++list. The lists themselves are reference data in `risk_api/reference`.
+ """
+ 
+ from enum import StrEnum
+ 
++from risk_api.reference import load_reference
++
+ 
+ class FlagList(StrEnum):
+     WHITE = "white"
+@@ -16,18 +17,13 @@ class FlagList(StrEnum):
+     UNKNOWN = "unknown"
+ 
+ 
+-# ISO 3166-1 alpha-2 codes.
+-_WHITE = frozenset({"DK", "NO", "GB", "NL", "SG", "JP", "DE", "MH", "LR", "BS", "GR", "MT"})
+-_GREY = frozenset({"PA", "BZ", "VC", "KN", "CK", "VU", "PW"})
+-_BLACK = frozenset({"CM", "TG", "KM", "MD", "TZ", "SL"})
+-
+-
+ def classify_flag(flag: str) -> FlagList:
+     code = flag.strip().upper()
+-    if code in _BLACK:
++    ref = load_reference()
++    if code in ref.black_flags:
+         return FlagList.BLACK
+-    if code in _GREY:
++    if code in ref.grey_flags:
+         return FlagList.GREY
+-    if code in _WHITE:
++    if code in ref.white_flags:
+         return FlagList.WHITE
+     return FlagList.UNKNOWN
+diff --git a/services/risk-api/src/risk_api/rules/ports.py b/services/risk-api/src/risk_api/rules/ports.py
+index 3349fd16489f415a31f5b6b3098ace2f5c217def..0c7901a4ba55fac6bd3d35c77b92e3d5898309ff 100644
+--- a/services/risk-api/src/risk_api/rules/ports.py
++++ b/services/risk-api/src/risk_api/rules/ports.py
+@@ -1,15 +1,8 @@
+-"""High-risk port reference data (UN/LOCODE). Illustrative, not authoritative."""
++"""High-risk ports (UN/LOCODE). The list is reference data in `risk_api/reference`."""
+ 
+-HIGH_RISK_PORTS = frozenset(
+-    {
+-        "IRBND",  # Bandar Abbas
+-        "SYLTK",  # Latakia
+-        "KPNAM",  # Nampo
+-        "RUNVS",  # Novorossiysk
+-        "VEPLC",  # Puerto la Cruz
+-        "LYBEN",  # Benghazi
+-    }
+-)
++from risk_api.reference import load_reference
++
++HIGH_RISK_PORTS = load_reference().high_risk_ports
+ 
+ 
+ def is_high_risk_port(locode: str) -> bool:

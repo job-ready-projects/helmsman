@@ -1,0 +1,22 @@
+diff --git a/services/ais-ingest/src/AisIngest/Geo.cs b/services/ais-ingest/src/AisIngest/Geo.cs
+index 5c8ab990d60ed1306982b3f8f4256058bfb25896..7230ebdf6b4e4c7f32d24c4e627e0eacd362da5a 100644
+--- a/services/ais-ingest/src/AisIngest/Geo.cs
++++ b/services/ais-ingest/src/AisIngest/Geo.cs
+@@ -2,7 +2,7 @@ namespace AisIngest;
+ 
+ public static class Geo
+ {
+-    private const double EarthRadius = 3958.8;
++    private const double EarthRadiusKm = 6371.0;
+ 
+     /// <summary>Great-circle distance between two points, in kilometres.</summary>
+     public static double DistanceKm(double lat1, double lon1, double lat2, double lon2)
+@@ -11,7 +11,7 @@ public static class Geo
+         var dLon = ToRadians(lon2 - lon1);
+         var a = Math.Pow(Math.Sin(dLat / 2), 2)
+             + (Math.Cos(ToRadians(lat1)) * Math.Cos(ToRadians(lat2)) * Math.Pow(Math.Sin(dLon / 2), 2));
+-        return 2 * EarthRadius * Math.Asin(Math.Sqrt(a));
++        return 2 * EarthRadiusKm * Math.Asin(Math.Sqrt(a));
+     }
+ 
+     private static double ToRadians(double degrees) => degrees * Math.PI / 180;

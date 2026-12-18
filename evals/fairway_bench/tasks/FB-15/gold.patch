@@ -1,0 +1,24 @@
+diff --git a/services/risk-api/src/risk_api/api/vessels.py b/services/risk-api/src/risk_api/api/vessels.py
+index eddbb4b470f8dc5104c3dbc8696763e1f6cde085..7a732b4572b242a943b5695f53ad5c7d4503947f 100644
+--- a/services/risk-api/src/risk_api/api/vessels.py
++++ b/services/risk-api/src/risk_api/api/vessels.py
+@@ -43,13 +43,14 @@ def list_vessels(
+     offset: Annotated[int, Query(ge=0)] = 0,
+ ) -> list[Vessel]:
+     """Pagination: the `X-Total-Count` header carries the number of matching vessels."""
+-    query = select(Vessel).order_by(Vessel.imo).limit(limit).offset(offset)
+-    total = session.scalar(select(func.count()).select_from(Vessel))
+-    response.headers["X-Total-Count"] = str(total)
++    conditions = []
+     if flag is not None:
+-        query = query.where(Vessel.flag == flag.upper())
++        conditions.append(Vessel.flag == flag.upper())
+     if name is not None:
+-        query = query.where(Vessel.name.ilike(f"%{name}%"))
++        conditions.append(Vessel.name.ilike(f"%{name}%"))
++    total = session.scalar(select(func.count()).select_from(Vessel).where(*conditions))
++    response.headers["X-Total-Count"] = str(total)
++    query = select(Vessel).where(*conditions).order_by(Vessel.imo).limit(limit).offset(offset)
+     return list(session.scalars(query))
+ 
+ 

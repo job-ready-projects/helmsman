@@ -1,0 +1,25 @@
+diff --git a/services/risk-api/src/risk_api/api/vessels.py b/services/risk-api/src/risk_api/api/vessels.py
+index 7a732b4572b242a943b5695f53ad5c7d4503947f..c699d0c9737fd1a63da6e4059f2b3c08116e7d3d 100644
+--- a/services/risk-api/src/risk_api/api/vessels.py
++++ b/services/risk-api/src/risk_api/api/vessels.py
+@@ -22,6 +22,11 @@ from risk_api.schemas import (
+ router = APIRouter(prefix="/vessels", tags=["vessels"])
+ 
+ 
++def escape_like(text: str) -> str:
++    """Make LIKE treat % and _ in user input as literal characters."""
++    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
++
++
+ @router.post("", status_code=201, response_model=VesselOut)
+ def create_vessel(body: VesselIn, session: SessionDep) -> Vessel:
+     if session.get(Vessel, body.imo) is not None:
+@@ -47,7 +52,7 @@ def list_vessels(
+     if flag is not None:
+         conditions.append(Vessel.flag == flag.upper())
+     if name is not None:
+-        conditions.append(Vessel.name.ilike(f"%{name}%"))
++        conditions.append(Vessel.name.ilike(f"%{escape_like(name)}%", escape="\\"))
+     total = session.scalar(select(func.count()).select_from(Vessel).where(*conditions))
+     response.headers["X-Total-Count"] = str(total)
+     query = select(Vessel).where(*conditions).order_by(Vessel.imo).limit(limit).offset(offset)

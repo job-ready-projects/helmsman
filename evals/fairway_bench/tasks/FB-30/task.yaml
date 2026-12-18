@@ -1,0 +1,14 @@
+id: FB-30
+title: 'refactor: move flag lists and high-risk ports into packaged reference data'
+category: refactor
+service: services/risk-api
+language: python
+base_commit: acf8b285c42633f4d82209a40cedb6d99f9d73d3
+gold_commit: 15806e00ae7ce1e08495ea79d3b82ebc126616d9
+gold_files:
+- services/risk-api/src/risk_api/reference/__init__.py
+- services/risk-api/src/risk_api/reference/reference.json
+- services/risk-api/src/risk_api/rules/flags.py
+- services/risk-api/src/risk_api/rules/ports.py
+hidden_tests:
+- services/risk-api/tests/test_reference_data.py

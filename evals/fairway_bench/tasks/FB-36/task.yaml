@@ -1,0 +1,12 @@
+id: FB-36
+title: 'feat(ais-ingest): ignore reports without a usable position'
+category: feature
+service: services/ais-ingest
+language: csharp
+base_commit: 23988e48c5a08b717038398802e00d833260bb7a
+gold_commit: 115bd1a8ae741634964e90b84330833e15c94419
+gold_files:
+- services/ais-ingest/src/AisIngest/MessageParser.cs
+hidden_tests:
+- services/ais-ingest/tests/AisIngest.Tests/IngestPipelineTests.cs
+- services/ais-ingest/tests/AisIngest.Tests/MessageParserTests.cs

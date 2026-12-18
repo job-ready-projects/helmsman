@@ -1,0 +1,11 @@
+id: FB-20
+title: 'fix(api): quote CSV fields properly in the fleet export'
+category: bug
+service: services/risk-api
+language: python
+base_commit: 2a3639e362a83a2374602cac096a578835694e0e
+gold_commit: 85be8190a9c42322f5132d1243baa8812b4565be
+gold_files:
+- services/risk-api/src/risk_api/api/exports.py
+hidden_tests:
+- services/risk-api/tests/test_export_csv.py

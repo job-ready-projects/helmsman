@@ -1,0 +1,53 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 1377ba092e33a144c0c38a3bd4674b4b91cdc8e7..2f0e45be72924ac6c089b336f2659b6ef2cef944 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -630,6 +630,26 @@
+               "title": "Flag"
+             }
+           },
++          {
++            "description": "Case-insensitive substring",
++            "in": "query",
++            "name": "name",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "maxLength": 120,
++                  "minLength": 2,
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "description": "Case-insensitive substring",
++              "title": "Name"
++            }
++          },
+           {
+             "in": "query",
+             "name": "limit",
+diff --git a/services/risk-api/src/risk_api/api/vessels.py b/services/risk-api/src/risk_api/api/vessels.py
+index 0419f18466785ada5f25528a74f3022c778be512..43cfcd2bad549d70778f84d948646d6d4e258723 100644
+--- a/services/risk-api/src/risk_api/api/vessels.py
++++ b/services/risk-api/src/risk_api/api/vessels.py
+@@ -33,12 +33,17 @@ def create_vessel(body: VesselIn, session: SessionDep) -> Vessel:
+ def list_vessels(
+     session: SessionDep,
+     flag: Annotated[str | None, Query(min_length=2, max_length=2)] = None,
++    name: Annotated[
++        str | None, Query(min_length=2, max_length=120, description="Case-insensitive substring")
++    ] = None,
+     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+     offset: Annotated[int, Query(ge=0)] = 0,
+ ) -> list[Vessel]:
+     query = select(Vessel).order_by(Vessel.imo).limit(limit).offset(offset)
+     if flag is not None:
+         query = query.where(Vessel.flag == flag.upper())
++    if name is not None:
++        query = query.where(Vessel.name.ilike(f"%{name}%"))
+     return list(session.scalars(query))
+ 
+ 

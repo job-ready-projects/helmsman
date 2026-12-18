@@ -1,0 +1,14 @@
+id: FB-10
+title: 'feat(api): vessel watchlist ranked by current risk'
+category: feature
+service: services/risk-api
+language: python
+base_commit: 43f13424de855e176c3cded4be5d5917841d1152
+gold_commit: 0f6f10f96d6d272d9cdfc0438311c2d60c293e74
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/watchlist.py
+- services/risk-api/src/risk_api/main.py
+- services/risk-api/src/risk_api/models.py
+hidden_tests:
+- services/risk-api/tests/test_watchlist.py

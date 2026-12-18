@@ -1,0 +1,191 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index cb0100279f78407886d6d0c977f74d99edeb1e56..fe673353f4f6f9d61e1caa05f6ae22a9bf71b111 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -363,6 +363,29 @@
+         "title": "SanctionsHitOut",
+         "type": "object"
+       },
++      "ScorePoint": {
++        "properties": {
++          "as_of": {
++            "format": "date",
++            "title": "As Of",
++            "type": "string"
++          },
++          "band": {
++            "$ref": "#/components/schemas/RiskBand"
++          },
++          "score": {
++            "title": "Score",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "as_of",
++          "score",
++          "band"
++        ],
++        "title": "ScorePoint",
++        "type": "object"
++      },
+       "ValidationError": {
+         "properties": {
+           "ctx": {
+@@ -1264,6 +1287,77 @@
+         ]
+       }
+     },
++    "/vessels/{imo}/risk-score/history": {
++      "get": {
++        "description": "The vessel's score at each month end in the period, oldest first.",
++        "operationId": "read_risk_score_history_vessels__imo__risk_score_history_get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "imo",
++            "required": true,
++            "schema": {
++              "title": "Imo",
++              "type": "integer"
++            }
++          },
++          {
++            "description": "First day of the period (inclusive)",
++            "in": "query",
++            "name": "start",
++            "required": true,
++            "schema": {
++              "description": "First day of the period (inclusive)",
++              "format": "date",
++              "title": "Start",
++              "type": "string"
++            }
++          },
++          {
++            "description": "Last day of the period (inclusive)",
++            "in": "query",
++            "name": "end",
++            "required": true,
++            "schema": {
++              "description": "Last day of the period (inclusive)",
++              "format": "date",
++              "title": "End",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "items": {
++                    "$ref": "#/components/schemas/ScorePoint"
++                  },
++                  "title": "Response Read Risk Score History Vessels  Imo  Risk Score History Get",
++                  "type": "array"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "Read Risk Score History",
++        "tags": [
++          "risk"
++        ]
++      }
++    },
+     "/vessels/{imo}/sanctions-hits": {
+       "get": {
+         "operationId": "list_sanctions_hits_vessels__imo__sanctions_hits_get",
+diff --git a/services/risk-api/src/risk_api/api/history.py b/services/risk-api/src/risk_api/api/history.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c133a2ced20f2486ee6e05b64b94678655558df7
+--- /dev/null
++++ b/services/risk-api/src/risk_api/api/history.py
+@@ -0,0 +1,54 @@
++from datetime import date, timedelta
++from typing import Annotated
++
++from fastapi import APIRouter, HTTPException, Query
++from pydantic import BaseModel
++
++from risk_api.api.deps import VesselDep
++from risk_api.api.scores import snapshot_of
++from risk_api.rules.scoring import RiskBand, score_vessel
++
++router = APIRouter(prefix="/vessels", tags=["risk"])
++
++MAX_MONTHS = 36
++
++
++class ScorePoint(BaseModel):
++    as_of: date
++    score: int
++    band: RiskBand
++
++
++def month_end(year: int, month: int) -> date:
++    return date(year, month + 1, 1) - timedelta(days=1)
++
++
++def month_ends(start: date, end: date) -> list[date]:
++    """Every month-end date d with start <= d <= end."""
++    ends = []
++    year, month = start.year, start.month
++    while (year, month) <= (end.year, end.month):
++        day = month_end(year, month)
++        if start <= day <= end:
++            ends.append(day)
++        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
++    return ends
++
++
++@router.get("/{imo}/risk-score/history", response_model=list[ScorePoint])
++def read_risk_score_history(
++    vessel: VesselDep,
++    start: Annotated[date, Query(description="First day of the period (inclusive)")],
++    end: Annotated[date, Query(description="Last day of the period (inclusive)")],
++) -> list[ScorePoint]:
++    """The vessel's score at each month end in the period, oldest first."""
++    months = (end.year - start.year) * 12 + end.month - start.month + 1
++    if months > MAX_MONTHS:
++        raise HTTPException(status_code=422, detail=f"period longer than {MAX_MONTHS} months")
++    days = month_ends(start, end)
++    snapshot = snapshot_of(vessel)
++    points = []
++    for day in days:
++        result = score_vessel(snapshot, day)
++        points.append(ScorePoint(as_of=day, score=result.score, band=result.band))
++    return points
+diff --git a/services/risk-api/src/risk_api/main.py b/services/risk-api/src/risk_api/main.py
+index f858ada02323224216c8b4f314747f8c3d7ca273..556ea938c7bd856f64b376b20fa0490966cbb318 100644
+--- a/services/risk-api/src/risk_api/main.py
++++ b/services/risk-api/src/risk_api/main.py
+@@ -1,7 +1,7 @@
+ from fastapi import FastAPI
+ from sqlalchemy import Engine
+ 
+-from risk_api.api import batch, reference, scores, vessels
++from risk_api.api import batch, history, reference, scores, vessels
+ from risk_api.config import database_url
+ from risk_api.db import make_engine, make_session_factory
+ 
+@@ -18,4 +18,5 @@ def create_app(engine: Engine | None = None) -> FastAPI:
+     app.include_router(scores.router)
+     app.include_router(reference.router)
+     app.include_router(batch.router)
++    app.include_router(history.router)
+     return app

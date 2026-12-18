@@ -1,0 +1,1006 @@
+{
+  "generated_at": "2026-12-17T15:54:59.412568Z",
+  "repo_head": "f462915b0e8278a0f9e1fdd4d82a0b40fb92a76b",
+  "verdicts": [
+    {
+      "task_id": "FB-01",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_vessels_api.py",
+        "exit_code": 1,
+        "duration_s": 2.84,
+        "tail": "                    field.validate, response_content, {}, loc=(\"response\",)\n                )\n            if errors:\n                ctx = endpoint_ctx or EndpointContext()\n>               raise ResponseValidationError(\n                    errors=errors,\n                    body=response_content,\n                    endpoint_ctx=ctx,\n                )\nE               fastapi.exceptions.ResponseValidationError: 1 validation error:\nE                 {'type': 'string_type', 'loc': ('response', 'name'), 'msg': 'Input should be a valid string', 'input': None}\nE               \nE                 File \"/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-01/services/risk-api/src/risk_api/api/vessels.py\", line 50, in update_vessel\nE                   PATCH /vessels/{imo}\n\n.venv/lib/python3.13/site-packages/fastapi/routing.py:359: ResponseValidationError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-01/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_vessels_api.py::test_patch_with_null_field_is_rejected - fa...\n1 failed, 12 passed, 1 warning in 0.61s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_vessels_api.py",
+        "exit_code": 0,
+        "duration_s": 2.53,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.............                                                            [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-01/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n13 passed, 1 warning in 0.34s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 2.68,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......................................................                  [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-01/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n55 passed, 1 warning in 0.59s"
+      }
+    },
+    {
+      "task_id": "FB-02",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_batch_scores.py",
+        "exit_code": 1,
+        "duration_s": 2.64,
+        "tail": "\ntests/test_batch_scores.py:18: KeyError\n______________________ test_batch_needs_at_least_one_imo _______________________\n\nclient = <starlette.testclient.TestClient object at 0x7f4495c23890>\n\n    def test_batch_needs_at_least_one_imo(client: TestClient) -> None:\n>       assert client.post(\"/risk-scores/batch\", json={\"imos\": []}).status_code == 422\nE       AssertionError: assert 404 == 422\nE        +  where 404 = <Response [404 Not Found]>.status_code\nE        +    where <Response [404 Not Found]> = post('/risk-scores/batch', json={'imos': []})\nE        +      where post = <starlette.testclient.TestClient object at 0x7f4495c23890>.post\n\ntests/test_batch_scores.py:23: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-02/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_batch_scores.py::test_batch_scores_keep_request_order - Key...\nFAILED tests/test_batch_scores.py::test_batch_reports_unknown_vessels - KeyEr...\nFAILED tests/test_batch_scores.py::test_batch_needs_at_least_one_imo - Assert...\n3 failed, 1 warning in 0.21s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_batch_scores.py",
+        "exit_code": 0,
+        "duration_s": 2.2,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...                                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-02/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n3 passed, 1 warning in 0.12s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 2.76,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..........................................................               [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-02/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n58 passed, 1 warning in 0.68s"
+      }
+    },
+    {
+      "task_id": "FB-03",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_vessel_search.py",
+        "exit_code": 1,
+        "duration_s": 2.22,
+        "tail": "E         Use -v to get more diff\n\ntests/test_vessel_search.py:17: AssertionError\n__________________ test_search_term_must_have_two_characters ___________________\n\nclient = <starlette.testclient.TestClient object at 0x7f4a86514b90>\n\n    def test_search_term_must_have_two_characters(client: TestClient) -> None:\n>       assert client.get(\"/vessels\", params={\"name\": \"s\"}).status_code == 422\nE       AssertionError: assert 200 == 422\nE        +  where 200 = <Response [200 OK]>.status_code\nE        +    where <Response [200 OK]> = get('/vessels', params={'name': 's'})\nE        +      where get = <starlette.testclient.TestClient object at 0x7f4a86514b90>.get\n\ntests/test_vessel_search.py:28: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-03/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_vessel_search.py::test_search_by_name_is_case_insensitive_substring\nFAILED tests/test_vessel_search.py::test_search_term_must_have_two_characters\n2 failed, 1 passed, 1 warning in 0.13s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_vessel_search.py",
+        "exit_code": 0,
+        "duration_s": 2.28,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...                                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-03/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n3 passed, 1 warning in 0.12s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 2.97,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.............................................................            [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-03/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n61 passed, 1 warning in 0.76s"
+      }
+    },
+    {
+      "task_id": "FB-04",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_pagination.py",
+        "exit_code": 1,
+        "duration_s": 2.72,
+        "tail": "    \n        items = [\n            header_value.decode(self.encoding)\n            for _, header_key, header_value in self._list\n            if header_key == normalized_key\n        ]\n    \n        if items:\n            return \", \".join(items)\n    \n>       raise KeyError(key)\nE       KeyError: 'X-Total-Count'\n\n.venv/lib/python3.13/site-packages/httpx/_models.py:302: KeyError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-04/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_pagination.py::test_total_count_header_reports_all_vessels\nFAILED tests/test_pagination.py::test_offset_pages_through_results - KeyError...\nFAILED tests/test_pagination.py::test_total_count_is_zero_for_empty_fleet - K...\n3 failed, 1 warning in 0.26s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_pagination.py",
+        "exit_code": 0,
+        "duration_s": 2.3,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...                                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-04/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n3 passed, 1 warning in 0.14s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.23,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n................................................................         [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-04/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n64 passed, 1 warning in 1.03s"
+      }
+    },
+    {
+      "task_id": "FB-05",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_reference_ports.py",
+        "exit_code": 1,
+        "duration_s": 2.16,
+        "tail": "_______________________________ test_port_lookup _______________________________\n\nclient = <starlette.testclient.TestClient object at 0x7ff3059bb250>\n\n    def test_port_lookup(client: TestClient) -> None:\n>       assert client.get(\"/reference/ports/IRBND\").json() == {\"locode\": \"IRBND\", \"high_risk\": True}\nE       AssertionError: assert {'detail': 'Not Found'} == {'locode': 'I...h_risk': True}\nE         \nE         Left contains 1 more item:\nE         {'detail': 'Not Found'}\nE         Right contains 2 more items:\nE         {'high_risk': True, 'locode': 'IRBND'}\nE         Use -v to get more diff\n\ntests/test_reference_ports.py:11: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-05/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_reference_ports.py::test_high_risk_port_list_is_sorted - As...\nFAILED tests/test_reference_ports.py::test_port_lookup - AssertionError: asse...\n2 failed, 1 warning in 0.09s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_reference_ports.py",
+        "exit_code": 0,
+        "duration_s": 2.02,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-05/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.07s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 2.97,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..................................................................       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-05/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n66 passed, 1 warning in 0.87s"
+      }
+    },
+    {
+      "task_id": "FB-06",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_risk_score_api.py",
+        "exit_code": 1,
+        "duration_s": 2.23,
+        "tail": "client = <starlette.testclient.TestClient object at 0x7f7689480a70>\n\n    def test_include_zero_false_drops_empty_factors(client: TestClient) -> None:\n        client.post(\n            \"/vessels\", json={\"imo\": 9321483, \"name\": \"Moroni Star\", \"flag\": \"KM\", \"built_year\": 2024}\n        )\n        body = client.get(\n            \"/vessels/9321483/risk-score\", params={**AS_OF, \"include_zero\": \"false\"}\n        ).json()\n>       assert [f[\"name\"] for f in body[\"factors\"]] == [\"flag_state\"]\nE       AssertionError: assert ['flag_state'..., 'sanctions'] == ['flag_state']\nE         \nE         Left contains 4 more items, first extra item: 'age'\nE         Use -v to get more diff\n\ntests/test_risk_score_api.py:69: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-06/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_risk_score_api.py::test_include_zero_false_drops_empty_factors\n1 failed, 6 passed, 1 warning in 0.25s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_risk_score_api.py",
+        "exit_code": 0,
+        "duration_s": 2.22,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......                                                                  [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-06/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n7 passed, 1 warning in 0.22s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.13,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....................................................................     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-06/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n68 passed, 1 warning in 1.03s"
+      }
+    },
+    {
+      "task_id": "FB-07",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_delete_port_call.py",
+        "exit_code": 1,
+        "duration_s": 2.17,
+        "tail": "vessel = {'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'NO', 'built_year': 2024}\n\n    def test_deleting_a_port_call_lowers_the_score(\n        client: TestClient, vessel: dict[str, object]\n    ) -> None:\n        call = client.post(\n            \"/vessels/9074729/port-calls\", json={\"port\": \"IRBND\", \"arrived_on\": \"2026-05-01\"}\n        ).json()\n        params = {\"as_of\": \"2026-06-30\"}\n        assert client.get(\"/vessels/9074729/risk-score\", params=params).json()[\"score\"] == 3\n        client.delete(f\"/vessels/9074729/port-calls/{call['id']}\")\n>       assert client.get(\"/vessels/9074729/risk-score\", params=params).json()[\"score\"] == 0\nE       assert 3 == 0\n\ntests/test_delete_port_call.py:25: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-07/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_delete_port_call.py::test_delete_port_call - AssertionError...\nFAILED tests/test_delete_port_call.py::test_deleting_a_port_call_lowers_the_score\n2 failed, 1 passed, 1 warning in 0.14s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_delete_port_call.py",
+        "exit_code": 0,
+        "duration_s": 2.21,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...                                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-07/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n3 passed, 1 warning in 0.14s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.37,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......................................................................  [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-07/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n71 passed, 1 warning in 1.15s"
+      }
+    },
+    {
+      "task_id": "FB-08",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_sanctions_lists.py",
+        "exit_code": 1,
+        "duration_s": 2.15,
+        "tail": "....F                                                                    [100%]\n=================================== FAILURES ===================================\n________________________ test_unknown_list_is_rejected _________________________\n\nclient = <starlette.testclient.TestClient object at 0x7fa32cd5fce0>\nvessel = {'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'NO', 'built_year': 2024}\n\n    def test_unknown_list_is_rejected(client: TestClient, vessel: dict[str, object]) -> None:\n        response = client.post(\n            \"/vessels/9074729/sanctions-hits\", json={\"list_name\": \"My List\", \"listed_on\": \"2026-01-01\"}\n        )\n>       assert response.status_code == 422\nE       assert 201 == 422\nE        +  where 201 = <Response [201 Created]>.status_code\n\ntests/test_sanctions_lists.py:20: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-08/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sanctions_lists.py::test_unknown_list_is_rejected - assert ...\n1 failed, 4 passed, 1 warning in 0.17s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_sanctions_lists.py",
+        "exit_code": 0,
+        "duration_s": 2.18,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....                                                                    [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-08/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n5 passed, 1 warning in 0.19s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.28,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 94%]\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-08/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n76 passed, 1 warning in 1.26s"
+      }
+    },
+    {
+      "task_id": "FB-09",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_score_history.py",
+        "exit_code": 1,
+        "duration_s": 2.29,
+        "tail": "vessel = {'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'NO', 'built_year': 2024}\n\n    def test_period_longer_than_36_months_is_rejected(\n        client: TestClient, vessel: dict[str, object]\n    ) -> None:\n        response = client.get(\n            \"/vessels/9074729/risk-score/history\", params={\"start\": \"2020-01-01\", \"end\": \"2023-06-30\"}\n        )\n>       assert response.status_code == 422\nE       assert 404 == 422\nE        +  where 404 = <Response [404 Not Found]>.status_code\n\ntests/test_score_history.py:42: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-09/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_score_history.py::test_history_has_one_point_per_month_end\nFAILED tests/test_score_history.py::test_partial_months_are_excluded - TypeEr...\nFAILED tests/test_score_history.py::test_leap_year_february - TypeError: stri...\nFAILED tests/test_score_history.py::test_period_longer_than_36_months_is_rejected\n4 failed, 1 warning in 0.20s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_score_history.py",
+        "exit_code": 0,
+        "duration_s": 2.11,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-09/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.16s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.52,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 90%]\n........                                                                 [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-09/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n80 passed, 1 warning in 1.38s"
+      }
+    },
+    {
+      "task_id": "FB-10",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_watchlist.py",
+        "exit_code": 1,
+        "duration_s": 2.39,
+        "tail": "tests/test_watchlist.py:10: AssertionError\n_________________________________ test_unwatch _________________________________\n\nclient = <starlette.testclient.TestClient object at 0x7fe702600b90>\nvessel = {'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'NO', 'built_year': 2024}\n\n    def test_unwatch(client: TestClient, vessel: dict[str, object]) -> None:\n        client.post(\"/watchlist\", json={\"imo\": 9074729})\n>       assert client.delete(\"/watchlist/9074729\").status_code == 204\nE       AssertionError: assert 404 == 204\nE        +  where 404 = <Response [404 Not Found]>.status_code\nE        +    where <Response [404 Not Found]> = delete('/watchlist/9074729')\nE        +      where delete = <starlette.testclient.TestClient object at 0x7fe702600b90>.delete\n\ntests/test_watchlist.py:27: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-10/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_watchlist.py::test_watchlist_is_sorted_by_risk - AssertionE...\nFAILED tests/test_watchlist.py::test_unwatch - AssertionError: assert 404 == 204\n2 failed, 1 passed, 1 warning in 0.14s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_watchlist.py",
+        "exit_code": 0,
+        "duration_s": 2.17,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...                                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-10/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n3 passed, 1 warning in 0.14s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.74,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 86%]\n...........                                                              [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-10/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n83 passed, 1 warning in 1.58s"
+      }
+    },
+    {
+      "task_id": "FB-11",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_export_csv.py",
+        "exit_code": 1,
+        "duration_s": 2.61,
+        "tail": "E        +  where 404 = <Response [404 Not Found]>.status_code\n\ntests/test_export_csv.py:12: AssertionError\n_________________ test_export_of_empty_fleet_has_only_a_header _________________\n\nclient = <starlette.testclient.TestClient object at 0x7f49a459a490>\n\n    def test_export_of_empty_fleet_has_only_a_header(client: TestClient) -> None:\n>       assert client.get(\"/exports/vessels.csv\").text == \"imo,name,flag,built_year,score,band\\r\\n\"\nE       assert '{\"detail\":\"Not Found\"}' == 'imo,name,fla...core,band\\r\\n'\nE         \nE         - imo,name,flag,built_year,score,band\nE         + {\"detail\":\"Not Found\"}\n\ntests/test_export_csv.py:23: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-11/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_export_csv.py::test_export_lists_every_vessel_with_its_score\nFAILED tests/test_export_csv.py::test_export_of_empty_fleet_has_only_a_header\n2 failed, 1 warning in 0.11s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_export_csv.py",
+        "exit_code": 0,
+        "duration_s": 2.15,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-11/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.09s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.67,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 84%]\n.............                                                            [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-11/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n85 passed, 1 warning in 1.47s"
+      }
+    },
+    {
+      "task_id": "FB-12",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_stats.py",
+        "exit_code": 1,
+        "duration_s": 2.32,
+        "tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_band_counts _______________________________\n\nclient = <starlette.testclient.TestClient object at 0x7f029a3b3380>\nvessel = {'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'NO', 'built_year': 2024}\n\n    def test_band_counts(client: TestClient, vessel: dict[str, object]) -> None:\n        for imo, flag, built in ((9321483, \"KM\", 1998), (9176187, \"KM\", 1990), (9395044, \"DK\", 2020)):\n            client.post(\"/vessels\", json={\"imo\": imo, \"name\": \"x\", \"flag\": flag, \"built_year\": built})\n        counts = client.get(\"/stats/bands\", params={\"as_of\": \"2026-06-30\"}).json()\n>       assert counts[\"low\"] == 2\n               ^^^^^^^^^^^^^\nE       KeyError: 'low'\n\ntests/test_stats.py:8: KeyError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-12/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_stats.py::test_band_counts - KeyError: 'low'\n1 failed, 1 warning in 0.09s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_stats.py",
+        "exit_code": 0,
+        "duration_s": 1.95,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.                                                                        [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-12/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.08s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.57,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 83%]\n..............                                                           [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-12/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n86 passed, 1 warning in 1.60s"
+      }
+    },
+    {
+      "task_id": "FB-13",
+      "category": "feature",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_flag_changes_api.py tests/test_risk_score_api.py tests/test_rules.py",
+        "exit_code": 1,
+        "duration_s": 2.92,
+        "tail": "\ntests/test_rules.py:108: AssertionError\n______________ test_two_flag_changes_in_24_months_is_flag_hopping ______________\n\n    def test_two_flag_changes_in_24_months_is_flag_hopping() -> None:\n>       from risk_api.rules.scoring import flag_change_factor\nE       ImportError: cannot import name 'flag_change_factor' from 'risk_api.rules.scoring' (/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-13/services/risk-api/src/risk_api/rules/scoring.py)\n\ntests/test_rules.py:141: ImportError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-13/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_flag_changes_api.py::test_flag_changes_are_listed_in_date_order\nFAILED tests/test_flag_changes_api.py::test_flag_hopping_adds_ten_points - Ke...\nFAILED tests/test_flag_changes_api.py::test_invalid_flag_code_is_rejected - A...\nFAILED tests/test_risk_score_api.py::test_clean_vessel_scores_low - Assertion...\nFAILED tests/test_risk_score_api.py::test_history_raises_the_score - Assertio...\nFAILED tests/test_risk_score_api.py::test_include_zero_defaults_to_true - Ass...\nFAILED tests/test_rules.py::test_clean_modern_vessel_scores_zero - AssertionE...\nFAILED tests/test_rules.py::test_two_flag_changes_in_24_months_is_flag_hopping\n8 failed, 39 passed, 1 warning in 0.52s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_flag_changes_api.py tests/test_risk_score_api.py tests/test_rules.py",
+        "exit_code": 0,
+        "duration_s": 3.32,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...............................................                          [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-13/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n47 passed, 1 warning in 0.52s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.28,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 80%]\n..................                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-13/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n90 passed, 1 warning in 1.52s"
+      }
+    },
+    {
+      "task_id": "FB-14",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_batch_scores.py",
+        "exit_code": 1,
+        "duration_s": 2.94,
+        "tail": "______________________ test_repeated_imos_are_scored_once ______________________\n\nclient = <starlette.testclient.TestClient object at 0x7f45ab9d3820>\nvessel = {'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'NO', 'built_year': 2024}\n\n    def test_repeated_imos_are_scored_once(client: TestClient, vessel: dict[str, object]) -> None:\n        body = client.post(\n            \"/risk-scores/batch\", json={\"imos\": [9074729, 9176187, 9074729, 9176187]}\n        ).json()\n>       assert [s[\"imo\"] for s in body[\"scores\"]] == [9074729]\nE       assert [9074729, 9074729] == [9074729]\nE         \nE         Left contains one more item: 9074729\nE         Use -v to get more diff\n\ntests/test_batch_scores.py:30: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-14/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_batch_scores.py::test_repeated_imos_are_scored_once - asser...\n1 failed, 3 passed, 1 warning in 0.26s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_batch_scores.py",
+        "exit_code": 0,
+        "duration_s": 2.83,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-14/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.18s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.49,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 79%]\n...................                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-14/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n91 passed, 1 warning in 1.62s"
+      }
+    },
+    {
+      "task_id": "FB-15",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_pagination.py",
+        "exit_code": 1,
+        "duration_s": 3.0,
+        "tail": "client = <starlette.testclient.TestClient object at 0x7f29d7ec2ea0>\n\n    def test_total_count_respects_filters(client: TestClient) -> None:\n        _seed(client)\n        client.post(\n            \"/vessels\", json={\"imo\": 9500003, \"name\": \"Tango\", \"flag\": \"PA\", \"built_year\": 2010}\n        )\n        response = client.get(\"/vessels\", params={\"flag\": \"PA\"})\n        assert [v[\"imo\"] for v in response.json()] == [9500003]\n>       assert response.headers[\"X-Total-Count\"] == \"1\"\nE       AssertionError: assert '6' == '1'\nE         \nE         - 1\nE         + 6\n\ntests/test_pagination.py:38: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-15/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_pagination.py::test_total_count_respects_filters - Assertio...\n1 failed, 3 passed, 1 warning in 0.26s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_pagination.py",
+        "exit_code": 0,
+        "duration_s": 2.64,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-15/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.18s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 4.0,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 78%]\n....................                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-15/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n92 passed, 1 warning in 1.76s"
+      }
+    },
+    {
+      "task_id": "FB-16",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_vessel_search.py",
+        "exit_code": 1,
+        "duration_s": 2.98,
+        "tail": "\n    def test_percent_and_underscore_are_matched_literally(client: TestClient) -> None:\n        _add(client, 9074729, \"Sea_Wolf\")\n        _add(client, 9321483, \"SeaXWolf\")\n        _add(client, 9176187, \"100% Reliable\")\n    \n        def names(term: str) -> list[str]:\n            return [v[\"name\"] for v in client.get(\"/vessels\", params={\"name\": term}).json()]\n    \n>       assert names(\"a_w\") == [\"Sea_Wolf\"]\nE       AssertionError: assert ['Sea_Wolf', 'SeaXWolf'] == ['Sea_Wolf']\nE         \nE         Left contains one more item: 'SeaXWolf'\nE         Use -v to get more diff\n\ntests/test_vessel_search.py:39: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-16/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_vessel_search.py::test_percent_and_underscore_are_matched_literally\n1 failed, 3 passed, 1 warning in 0.24s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_vessel_search.py",
+        "exit_code": 0,
+        "duration_s": 2.56,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-16/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.19s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 3.84,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 77%]\n.....................                                                    [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-16/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n93 passed, 1 warning in 1.77s"
+      }
+    },
+    {
+      "task_id": "FB-17",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_rules.py",
+        "exit_code": 1,
+        "duration_s": 1.91,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....................................F                                   [100%]\n=================================== FAILURES ===================================\n__________________ test_flag_changes_after_as_of_do_not_count __________________\n\n    def test_flag_changes_after_as_of_do_not_count() -> None:\n        from risk_api.rules.scoring import flag_change_factor\n    \n        later = (date(2026, 8, 1), date(2026, 9, 1))\n>       assert flag_change_factor(later, AS_OF).points == 0\nE       AssertionError: assert 10 == 0\nE        +  where 10 = Factor(name='flag_changes', points=10, reason='2 flag change(s) in the last 24 months').points\nE        +    where Factor(name='flag_changes', points=10, reason='2 flag change(s) in the last 24 months') = <function flag_change_factor at 0x7f12d25439c0>((datetime.date(2026, 8, 1), datetime.date(2026, 9, 1)), datetime.date(2026, 6, 30))\n\ntests/test_rules.py:152: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-17/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_rules.py::test_flag_changes_after_as_of_do_not_count - Asse...\n1 failed, 37 passed, 1 warning in 0.05s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_rules.py",
+        "exit_code": 0,
+        "duration_s": 2.02,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n......................................                                   [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-17/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n38 passed, 1 warning in 0.05s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 4.2,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 76%]\n......................                                                   [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-17/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n94 passed, 1 warning in 2.07s"
+      }
+    },
+    {
+      "task_id": "FB-18",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_score_history.py",
+        "exit_code": 1,
+        "duration_s": 2.05,
+        "tail": "src/risk_api/api/history.py:48: in read_risk_score_history\n    days = month_ends(start, end)\n           ^^^^^^^^^^^^^^^^^^^^^^\nsrc/risk_api/api/history.py:31: in month_ends\n    day = month_end(year, month)\n          ^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nyear = 2025, month = 12\n\n    def month_end(year: int, month: int) -> date:\n>       return date(year, month + 1, 1) - timedelta(days=1)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\nE       ValueError: month must be in 1..12\n\nsrc/risk_api/api/history.py:23: ValueError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-18/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_score_history.py::test_history_across_year_end - ValueError...\n1 failed, 4 passed, 1 warning in 0.33s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_score_history.py",
+        "exit_code": 0,
+        "duration_s": 1.86,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....                                                                    [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-18/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n5 passed, 1 warning in 0.16s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 4.1,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 75%]\n.......................                                                  [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-18/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n95 passed, 1 warning in 2.13s"
+      }
+    },
+    {
+      "task_id": "FB-19",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_watchlist.py",
+        "exit_code": 1,
+        "duration_s": 2.36,
+        "tail": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x7fa7b4452350>\ncursor = <sqlite3.Cursor object at 0x7fa7b4e154c0>\nstatement = 'INSERT INTO watchlist (vessel_imo, note) VALUES (?, ?)'\nparameters = (9074729, 'second')\ncontext = <sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext object at 0x7fa7b4474b90>\n\n    def do_execute(self, cursor, statement, parameters, context=None):\n>       cursor.execute(statement, parameters)\nE       sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: watchlist.vessel_imo\nE       [SQL: INSERT INTO watchlist (vessel_imo, note) VALUES (?, ?)]\nE       [parameters: (9074729, 'second')]\nE       (Background on this error at: https://sqlalche.me/e/21/gkpj)\n\n.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py:1192: IntegrityError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-19/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_watchlist.py::test_watching_twice_conflicts - sqlalchemy.ex...\n1 failed, 3 passed, 1 warning in 0.48s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_watchlist.py",
+        "exit_code": 0,
+        "duration_s": 1.87,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-19/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.17s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 5.09,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 75%]\n........................                                                 [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-19/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n96 passed, 1 warning in 2.54s"
+      }
+    },
+    {
+      "task_id": "FB-20",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_export_csv.py",
+        "exit_code": 1,
+        "duration_s": 2.03,
+        "tail": "=================================== FAILURES ===================================\n____________ test_names_with_commas_and_quotes_survive_a_round_trip ____________\n\nclient = <starlette.testclient.TestClient object at 0x7f8bf452e710>\n\n    def test_names_with_commas_and_quotes_survive_a_round_trip(client: TestClient) -> None:\n        import csv\n    \n        name = 'Star, \"Big\" One'\n        client.post(\"/vessels\", json={\"imo\": 9074729, \"name\": name, \"flag\": \"NO\", \"built_year\": 2024})\n        rows = list(csv.reader(client.get(\"/exports/vessels.csv\").text.splitlines()))\n>       assert len(rows[1]) == 6\nE       assert 7 == 6\nE        +  where 7 = len(['9074729', 'Star', ' \"Big\" One', 'NO', '2024', '0', ...])\n\ntests/test_export_csv.py:32: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-20/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_export_csv.py::test_names_with_commas_and_quotes_survive_a_round_trip\n1 failed, 2 passed, 1 warning in 0.14s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_export_csv.py",
+        "exit_code": 0,
+        "duration_s": 2.31,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...                                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-20/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n3 passed, 1 warning in 0.20s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 4.84,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 74%]\n.........................                                                [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-20/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n97 passed, 1 warning in 2.50s"
+      }
+    },
+    {
+      "task_id": "FB-21",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_stats.py",
+        "exit_code": 1,
+        "duration_s": 2.92,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.F                                                                       [100%]\n=================================== FAILURES ===================================\n__________________ test_every_band_is_present_even_when_empty __________________\n\nclient = <starlette.testclient.TestClient object at 0x7fe8b3082d50>\n\n    def test_every_band_is_present_even_when_empty(client: TestClient) -> None:\n        counts = client.get(\"/stats/bands\").json()\n>       assert list(counts.items()) == [(\"low\", 0), (\"medium\", 0), (\"high\", 0), (\"critical\", 0)]\nE       AssertionError: assert [] == [('low', 0), ...critical', 0)]\nE         \nE         Right contains 4 more items, first extra item: ('low', 0)\nE         Use -v to get more diff\n\ntests/test_stats.py:14: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-21/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_stats.py::test_every_band_is_present_even_when_empty - Asse...\n1 failed, 1 passed, 1 warning in 0.17s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_stats.py",
+        "exit_code": 0,
+        "duration_s": 2.29,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-21/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.17s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 5.48,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 73%]\n..........................                                               [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-21/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n98 passed, 1 warning in 2.57s"
+      }
+    },
+    {
+      "task_id": "FB-22",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_reference_ports.py",
+        "exit_code": 1,
+        "duration_s": 2.76,
+        "tail": "\ntests/test_reference_ports.py:16: AssertionError\n___________________ test_port_lookup_rejects_malformed_codes ___________________\n\nclient = <starlette.testclient.TestClient object at 0x7fbe0c3c6520>\n\n    def test_port_lookup_rejects_malformed_codes(client: TestClient) -> None:\n        for bad in (\"IRB\", \"IRBNDX\", \"12345\"):\n>           assert client.get(f\"/reference/ports/{bad}\").status_code == 422\nE           AssertionError: assert 200 == 422\nE            +  where 200 = <Response [200 OK]>.status_code\nE            +    where <Response [200 OK]> = get('/reference/ports/IRB')\nE            +      where get = <starlette.testclient.TestClient object at 0x7fbe0c3c6520>.get\n\ntests/test_reference_ports.py:21: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-22/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_reference_ports.py::test_port_lookup_normalises_case - Asse...\nFAILED tests/test_reference_ports.py::test_port_lookup_rejects_malformed_codes\n2 failed, 2 passed, 1 warning in 0.19s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_reference_ports.py",
+        "exit_code": 0,
+        "duration_s": 3.05,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-22/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.18s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 5.91,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 72%]\n............................                                             [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-22/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n100 passed, 1 warning in 2.91s"
+      }
+    },
+    {
+      "task_id": "FB-23",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_sanctions_lists.py",
+        "exit_code": 1,
+        "duration_s": 2.45,
+        "tail": "given = ' uk ofsi '\n\n    @pytest.mark.parametrize(\"given\", [\"ofac sdn\", \"Ofac  SDN\", \" uk ofsi \"])\n    def test_list_names_are_case_insensitive_and_canonicalised(\n        client: TestClient, vessel: dict[str, object], given: str\n    ) -> None:\n        response = client.post(\n            \"/vessels/9074729/sanctions-hits\", json={\"list_name\": given, \"listed_on\": \"2026-01-01\"}\n        )\n>       assert response.status_code == 201\nE       assert 422 == 201\nE        +  where 422 = <Response [422 Unprocessable Entity]>.status_code\n\ntests/test_sanctions_lists.py:30: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-23/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sanctions_lists.py::test_list_names_are_case_insensitive_and_canonicalised[ofac sdn]\nFAILED tests/test_sanctions_lists.py::test_list_names_are_case_insensitive_and_canonicalised[Ofac  SDN]\nFAILED tests/test_sanctions_lists.py::test_list_names_are_case_insensitive_and_canonicalised[ uk ofsi ]\n3 failed, 5 passed, 1 warning in 0.25s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_sanctions_lists.py",
+        "exit_code": 0,
+        "duration_s": 3.26,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........                                                                 [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-23/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n8 passed, 1 warning in 0.37s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 5.82,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 69%]\n...............................                                          [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-23/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n103 passed, 1 warning in 2.97s"
+      }
+    },
+    {
+      "task_id": "FB-24",
+      "category": "bug",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_score_history.py",
+        "exit_code": 1,
+        "duration_s": 3.29,
+        "tail": ".....F                                                                   [100%]\n=================================== FAILURES ===================================\n_______________________ test_start_after_end_is_rejected _______________________\n\nclient = <starlette.testclient.TestClient object at 0x7f95548b1fd0>\nvessel = {'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'NO', 'built_year': 2024}\n\n    def test_start_after_end_is_rejected(client: TestClient, vessel: dict[str, object]) -> None:\n        response = client.get(\n            \"/vessels/9074729/risk-score/history\", params={\"start\": \"2026-06-01\", \"end\": \"2026-01-01\"}\n        )\n>       assert response.status_code == 422\nE       assert 200 == 422\nE        +  where 200 = <Response [200 OK]>.status_code\n\ntests/test_score_history.py:56: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-24/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_score_history.py::test_start_after_end_is_rejected - assert...\n1 failed, 5 passed, 1 warning in 0.36s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_score_history.py",
+        "exit_code": 0,
+        "duration_s": 3.25,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n......                                                                   [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-24/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n6 passed, 1 warning in 0.33s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 5.87,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 69%]\n................................                                         [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-24/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n104 passed, 1 warning in 2.96s"
+      }
+    },
+    {
+      "task_id": "FB-25",
+      "category": "security",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_delete_port_call.py",
+        "exit_code": 1,
+        "duration_s": 3.14,
+        "tail": "        client: TestClient, vessel: dict[str, object]\n    ) -> None:\n        client.post(\n            \"/vessels\", json={\"imo\": 9321483, \"name\": \"Moroni Star\", \"flag\": \"KM\", \"built_year\": 1998}\n        )\n        other = client.post(\n            \"/vessels/9321483/port-calls\", json={\"port\": \"IRBND\", \"arrived_on\": \"2026-05-01\"}\n        ).json()\n    \n        response = client.delete(f\"/vessels/9074729/port-calls/{other['id']}\")\n    \n>       assert response.status_code == 404\nE       assert 204 == 404\nE        +  where 204 = <Response [204 No Content]>.status_code\n\ntests/test_delete_port_call.py:40: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-25/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_delete_port_call.py::test_cannot_delete_another_vessels_port_call\n1 failed, 3 passed, 1 warning in 0.26s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_delete_port_call.py",
+        "exit_code": 0,
+        "duration_s": 3.11,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-25/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.24s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 4.96,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 68%]\n.................................                                        [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-25/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n105 passed, 1 warning in 2.55s"
+      }
+    },
+    {
+      "task_id": "FB-26",
+      "category": "security",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_export_csv.py",
+        "exit_code": 1,
+        "duration_s": 3.24,
+        "tail": "client = <starlette.testclient.TestClient object at 0x7fed10ad3100>\n\n    def test_formula_like_names_are_neutralised(client: TestClient) -> None:\n        import csv\n    \n        names = ['=HYPERLINK(\"http://evil.example\",\"x\")', \"+1+1\", \"-2\", \"@SUM(A1)\", \"Plain\"]\n        for imo, name in zip((9074729, 9176187, 9321483, 9395044, 9411111), names, strict=True):\n            client.post(\"/vessels\", json={\"imo\": imo, \"name\": name, \"flag\": \"NO\", \"built_year\": 2024})\n        rows = list(csv.reader(client.get(\"/exports/vessels.csv\").text.splitlines()))[1:]\n>       assert [r[1] for r in rows] == [\"'\" + n for n in names[:4]] + [\"Plain\"]\nE       assert ['=HYPERLINK(...A1)', 'Plain'] == ['\\'=HYPERLIN...A1)\", 'Plain']\nE         \nE         At index 0 diff: '=HYPERLINK(\"http://evil.example\",\"x\")' != '\\'=HYPERLINK(\"http://evil.example\",\"x\")'\nE         Use -v to get more diff\n\ntests/test_export_csv.py:43: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-26/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_export_csv.py::test_formula_like_names_are_neutralised - as...\n1 failed, 3 passed, 1 warning in 0.29s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_export_csv.py",
+        "exit_code": 0,
+        "duration_s": 3.09,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-26/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.27s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 5.73,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 67%]\n..................................                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-26/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n106 passed, 1 warning in 2.85s"
+      }
+    },
+    {
+      "task_id": "FB-27",
+      "category": "security",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_batch_scores.py",
+        "exit_code": 1,
+        "duration_s": 3.24,
+        "tail": "....F                                                                    [100%]\n=================================== FAILURES ===================================\n______________________ test_batch_is_limited_to_100_imos _______________________\n\nclient = <starlette.testclient.TestClient object at 0x7f7d44ac49d0>\nvessel = {'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'NO', 'built_year': 2024}\n\n    def test_batch_is_limited_to_100_imos(client: TestClient, vessel: dict[str, object]) -> None:\n        assert client.post(\"/risk-scores/batch\", json={\"imos\": [9074729] * 100}).status_code == 200\n>       assert client.post(\"/risk-scores/batch\", json={\"imos\": [9074729] * 101}).status_code == 422\nE       AssertionError: assert 200 == 422\nE        +  where 200 = <Response [200 OK]>.status_code\nE        +    where <Response [200 OK]> = post('/risk-scores/batch', json={'imos': [9074729, 9074729, 9074729, 9074729, 9074729, 9074729, ...]})\nE        +      where post = <starlette.testclient.TestClient object at 0x7f7d44ac49d0>.post\n\ntests/test_batch_scores.py:36: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-27/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_batch_scores.py::test_batch_is_limited_to_100_imos - Assert...\n1 failed, 4 passed, 1 warning in 0.33s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_batch_scores.py",
+        "exit_code": 0,
+        "duration_s": 3.15,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....                                                                    [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-27/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n5 passed, 1 warning in 0.29s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 5.36,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 67%]\n...................................                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-27/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n107 passed, 1 warning in 2.63s"
+      }
+    },
+    {
+      "task_id": "FB-28",
+      "category": "refactor",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_scoring_service.py",
+        "exit_code": 2,
+        "duration_s": 2.74,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n\n==================================== ERRORS ====================================\n________________ ERROR collecting tests/test_scoring_service.py ________________\nImportError while importing test module '/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-28/services/risk-api/tests/test_scoring_service.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_scoring_service.py:4: in <module>\n    from risk_api.services.scoring import score_for, snapshot_of, to_response\nE   ModuleNotFoundError: No module named 'risk_api.services'\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-28/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nERROR tests/test_scoring_service.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 warning, 1 error in 0.07s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_scoring_service.py",
+        "exit_code": 0,
+        "duration_s": 2.04,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...                                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-28/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n3 passed, 1 warning in 0.02s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 5.55,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 65%]\n......................................                                   [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-28/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n110 passed, 1 warning in 2.68s"
+      }
+    },
+    {
+      "task_id": "FB-29",
+      "category": "refactor",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_scoring_policy.py",
+        "exit_code": 2,
+        "duration_s": 2.3,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n\n==================================== ERRORS ====================================\n________________ ERROR collecting tests/test_scoring_policy.py _________________\nImportError while importing test module '/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-29/services/risk-api/tests/test_scoring_policy.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_scoring_policy.py:5: in <module>\n    from risk_api.rules.scoring import (\nE   ImportError: cannot import name 'DEFAULT_POLICY' from 'risk_api.rules.scoring' (/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-29/services/risk-api/src/risk_api/rules/scoring.py)\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-29/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nERROR tests/test_scoring_policy.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 warning, 1 error in 0.07s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_scoring_policy.py",
+        "exit_code": 0,
+        "duration_s": 2.24,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-29/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.01s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 4.89,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 63%]\n..........................................                               [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-29/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n114 passed, 1 warning in 2.76s"
+      }
+    },
+    {
+      "task_id": "FB-30",
+      "category": "refactor",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_reference_data.py",
+        "exit_code": 2,
+        "duration_s": 2.03,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n\n==================================== ERRORS ====================================\n________________ ERROR collecting tests/test_reference_data.py _________________\nImportError while importing test module '/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-30/services/risk-api/tests/test_reference_data.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_reference_data.py:4: in <module>\n    from risk_api.reference import ReferenceData, load_reference\nE   ModuleNotFoundError: No module named 'risk_api.reference'\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-30/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nERROR tests/test_reference_data.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 warning, 1 error in 0.06s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_reference_data.py",
+        "exit_code": 0,
+        "duration_s": 2.45,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-30/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.01s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 6.59,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 61%]\n..............................................                           [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-30/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n118 passed, 1 warning in 4.10s"
+      }
+    },
+    {
+      "task_id": "FB-31",
+      "category": "refactor",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_today_dependency.py",
+        "exit_code": 2,
+        "duration_s": 2.23,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n\n==================================== ERRORS ====================================\n_______________ ERROR collecting tests/test_today_dependency.py ________________\nImportError while importing test module '/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-31/services/risk-api/tests/test_today_dependency.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_today_dependency.py:8: in <module>\n    from risk_api.api.deps import get_today\nE   ImportError: cannot import name 'get_today' from 'risk_api.api.deps' (/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-31/services/risk-api/src/risk_api/api/deps.py)\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-31/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nERROR tests/test_today_dependency.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 warning, 1 error in 0.10s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_today_dependency.py",
+        "exit_code": 0,
+        "duration_s": 2.33,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-31/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 1 warning in 0.18s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 7.35,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 59%]\n..................................................                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-31/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n122 passed, 1 warning in 4.40s"
+      }
+    },
+    {
+      "task_id": "FB-32",
+      "category": "bug",
+      "language": "csharp",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 1,
+        "duration_s": 7.55,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-32/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.61]     AisIngest.Tests.GeoTests.Rotterdam_to_Antwerp_is_about_77_km [FAIL]\n[xUnit.net 00:00:00.68]     AisIngest.Tests.GeoTests.A_point_8_km_from_a_port_is_outside_its_5_km_geofence [FAIL]\n\nFailed!  - Failed:     2, Passed:    14, Skipped:     0, Total:    16, Duration: 126 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 5.38,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-32/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 137 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_full": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 4.94,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-32/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 134 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      }
+    },
+    {
+      "task_id": "FB-33",
+      "category": "bug",
+      "language": "csharp",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 1,
+        "duration_s": 5.64,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-33/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.54]     AisIngest.Tests.GeoTests.Overlapping_geofences_resolve_to_the_nearest_port(lat: 51.909999999999997, lon: 4.4000000000000004, expected: \"NLSCI\") [FAIL]\n[xUnit.net 00:00:00.56]     AisIngest.Tests.GeoTests.Overlapping_geofences_resolve_to_the_nearest_port(lat: 51.905000000000001, lon: 4.375, expected: \"NLSCI\") [FAIL]\n\nFailed!  - Failed:     2, Passed:    17, Skipped:     0, Total:    19, Duration: 189 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 5.29,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-33/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 143 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_full": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 3.68,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-33/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 101 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      }
+    },
+    {
+      "task_id": "FB-34",
+      "category": "bug",
+      "language": "csharp",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 1,
+        "duration_s": 6.65,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-34/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.69]     AisIngest.Tests.PortCallDetectorTests.Returning_to_the_same_port_is_a_second_port_call [FAIL]\n\nFailed!  - Failed:     1, Passed:    19, Skipped:     0, Total:    20, Duration: 299 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 15.09,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-34/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 158 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_full": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 3.87,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-34/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 133 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      }
+    },
+    {
+      "task_id": "FB-35",
+      "category": "feature",
+      "language": "csharp",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 1,
+        "duration_s": 4.05,
+        "tail": "/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-35/services/ais-ingest/tests/AisIngest.Tests/IngestPipelineTests.cs(35,41): error CS1061: 'IngestStats' does not contain a definition for 'Duplicates' and no accessible extension method 'Duplicates' accepting a first argument of type 'IngestStats' could be found (are you missing a using directive or an assembly reference?) [/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-35/services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj]\n/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-35/services/ais-ingest/tests/AisIngest.Tests/IngestPipelineTests.cs(42,44): error CS0117: 'IngestPipeline' does not contain a definition for 'SeenIdCapacity' [/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-35/services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj]\n/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-35/services/ais-ingest/tests/AisIngest.Tests/IngestPipelineTests.cs(49,41): error CS1061: 'IngestStats' does not contain a definition for 'Duplicates' and no accessible extension method 'Duplicates' accepting a first argument of type 'IngestStats' could be found (are you missing a using directive or an assembly reference?) [/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-35/services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj]"
+      },
+      "gold_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 13.76,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-35/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 234 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_full": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 3.97,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-35/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 190 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      }
+    },
+    {
+      "task_id": "FB-36",
+      "category": "feature",
+      "language": "csharp",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 1,
+        "duration_s": 15.06,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-36/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.48]     AisIngest.Tests.IngestPipelineTests.Position_not_available_does_not_end_a_port_call [FAIL]\n[xUnit.net 00:00:00.48]     AisIngest.Tests.MessageParserTests.Rejects_unavailable_or_out_of_range_positions(lat: 91, lon: 4.0999999999999996) [FAIL]\n[xUnit.net 00:00:00.49]     AisIngest.Tests.MessageParserTests.Rejects_unavailable_or_out_of_range_positions(lat: 51.899999999999999, lon: -180.5) [FAIL]\n[xUnit.net 00:00:00.49]     AisIngest.Tests.MessageParserTests.Rejects_unavailable_or_out_of_range_positions(lat: -90.5, lon: 4.0999999999999996) [FAIL]\n[xUnit.net 00:00:00.49]     AisIngest.Tests.MessageParserTests.Rejects_unavailable_or_out_of_range_positions(lat: 91, lon: 181) [FAIL]\n[xUnit.net 00:00:00.49]     AisIngest.Tests.MessageParserTests.Rejects_unavailable_or_out_of_range_positions(lat: 51.899999999999999, lon: 181) [FAIL]\n\nFailed!  - Failed:     6, Passed:    23, Skipped:     0, Total:    29, Duration: 206 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 8.43,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-36/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 228 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_full": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 3.85,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-36/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 307 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      }
+    },
+    {
+      "task_id": "FB-37",
+      "category": "feature",
+      "language": "csharp",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 1,
+        "duration_s": 12.94,
+        "tail": "/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-37/services/ais-ingest/tests/AisIngest.Tests/GeoTests.cs(41,64): error CS1739: The best overload for 'Port' does not have a parameter named 'RadiusKm' [/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-37/services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj]\n/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-37/services/ais-ingest/tests/AisIngest.Tests/GeoTests.cs(45,34): error CS0117: 'PortCatalog' does not contain a definition for 'DefaultRadiusKm' [/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-37/services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj]\n/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-37/services/ais-ingest/tests/AisIngest.Tests/GeoTests.cs(45,68): error CS1061: 'Port' does not contain a definition for 'RadiusKm' and no accessible extension method 'RadiusKm' accepting a first argument of type 'Port' could be found (are you missing a using directive or an assembly reference?) [/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-37/services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj]"
+      },
+      "gold_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 13.24,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-37/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 164 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_full": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 3.49,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-37/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 251 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      }
+    },
+    {
+      "task_id": "FB-38",
+      "category": "refactor",
+      "language": "csharp",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 1,
+        "duration_s": 11.39,
+        "tail": "/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-38/services/ais-ingest/tests/AisIngest.Tests/IngestPipelineTests.cs(12,49): error CS1729: 'IngestPipeline' does not contain a constructor that takes 3 arguments [/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-38/services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj]"
+      },
+      "gold_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 12.03,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-38/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    32, Skipped:     0, Total:    32, Duration: 183 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_full": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 2.69,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-38/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    32, Skipped:     0, Total:    32, Duration: 187 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      }
+    },
+    {
+      "task_id": "FB-39",
+      "category": "security",
+      "language": "csharp",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 1,
+        "duration_s": 11.34,
+        "tail": "/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-39/services/ais-ingest/tests/AisIngest.Tests/MessageParserTests.cs(35,53): error CS0117: 'MessageParser' does not contain a definition for 'MaxMessageBytes' [/tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-39/services/ais-ingest/tests/AisIngest.Tests/AisIngest.Tests.csproj]"
+      },
+      "gold_hidden": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 11.36,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-39/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    38, Skipped:     0, Total:    38, Duration: 130 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      },
+      "gold_full": {
+        "command": "dotnet test --no-restore --verbosity quiet",
+        "exit_code": 0,
+        "duration_s": 2.6,
+        "tail": "Test run for /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-39/services/ais-ingest/tests/AisIngest.Tests/bin/Debug/net8.0/AisIngest.Tests.dll (.NETCoreApp,Version=v8.0)\nMicrosoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)\nCopyright (c) Microsoft Corporation.  All rights reserved.\n\nStarting test execution, please wait...\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    38, Skipped:     0, Total:    38, Duration: 114 ms - AisIngest.Tests.dll (net8.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      }
+    },
+    {
+      "task_id": "FB-40",
+      "category": "security",
+      "language": "python",
+      "valid": true,
+      "reason": "ok",
+      "base_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_auth.py",
+        "exit_code": 1,
+        "duration_s": 2.67,
+        "tail": "        Base.metadata.create_all(engine)\n        with TestClient(create_app(engine)) as c:\n>           assert c.post(\"/vessels\", json=VESSEL, headers={\"X-API-Key\": \"\"}).status_code == 503\nE           AssertionError: assert 201 == 503\nE            +  where 201 = <Response [201 Created]>.status_code\nE            +    where <Response [201 Created]> = post('/vessels', json={'imo': 9074729, 'name': 'Nordic Tern', 'flag': 'no', 'built_year': 2024}, headers={'X-API-Key': ''})\nE            +      where post = <starlette.testclient.TestClient object at 0x7f6a61a12210>.post\n\ntests/test_auth.py:71: AssertionError\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-40/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_auth.py::test_writes_are_refused_when_no_key_is_configured\nERROR tests/test_auth.py::test_writes_without_a_key_are_401[post-/vessels-body0]\nERROR tests/test_auth.py::test_writes_without_a_key_are_401[patch-/vessels/9074729-body1]\nERROR tests/test_auth.py::test_writes_without_a_key_are_401[delete-/vessels/9074729-None]\nERROR tests/test_auth.py::test_writes_without_a_key_are_401[post-/watchlist-body3]\nERROR tests/test_auth.py::test_writes_without_a_key_are_401[post-/risk-scores/batch-body4]\nERROR tests/test_auth.py::test_wrong_key_is_401 - TypeError: create_app() got...\nERROR tests/test_auth.py::test_reads_need_no_key - TypeError: create_app() go...\n1 failed, 1 passed, 1 warning, 7 errors in 0.15s"
+      },
+      "gold_hidden": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_auth.py",
+        "exit_code": 0,
+        "duration_s": 3.68,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.........                                                                [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-40/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n9 passed, 1 warning in 0.45s"
+      },
+      "gold_full": {
+        "command": "uv run --frozen pytest -q -p no:cacheprovider",
+        "exit_code": 0,
+        "duration_s": 6.12,
+        "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................................ [ 54%]\n...........................................................              [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench-work/FB-40/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n131 passed, 1 warning in 3.73s"
+      }
+    }
+  ]
+}

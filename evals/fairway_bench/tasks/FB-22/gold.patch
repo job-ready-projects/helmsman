@@ -1,0 +1,20 @@
+diff --git a/services/risk-api/src/risk_api/api/reference.py b/services/risk-api/src/risk_api/api/reference.py
+index d018836adcfa89d03e5b615c3b04c6f0ee982193..5fb653ad02065b443bb59f79d04ff55bd7fbf1f4 100644
+--- a/services/risk-api/src/risk_api/api/reference.py
++++ b/services/risk-api/src/risk_api/api/reference.py
+@@ -2,7 +2,7 @@ from fastapi import APIRouter
+ 
+ from risk_api.rules.flags import classify_flag
+ from risk_api.rules.ports import HIGH_RISK_PORTS, is_high_risk_port
+-from risk_api.schemas import FlagCode, FlagOut, PortOut
++from risk_api.schemas import FlagCode, FlagOut, Locode, PortOut
+ 
+ router = APIRouter(prefix="/reference", tags=["reference"])
+ 
+@@ -18,5 +18,5 @@ def list_high_risk_ports() -> list[str]:
+ 
+ 
+ @router.get("/ports/{locode}", response_model=PortOut)
+-def read_port(locode: str) -> PortOut:
++def read_port(locode: Locode) -> PortOut:
+     return PortOut(locode=locode, high_risk=is_high_risk_port(locode))

@@ -1,0 +1,309 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index fe673353f4f6f9d61e1caa05f6ae22a9bf71b111..d420f19916952d845ff5ab6f8de8373c8729db7c 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -529,6 +529,57 @@
+         },
+         "title": "VesselPatch",
+         "type": "object"
++      },
++      "WatchIn": {
++        "properties": {
++          "imo": {
++            "title": "Imo",
++            "type": "integer"
++          },
++          "note": {
++            "default": "",
++            "maxLength": 500,
++            "title": "Note",
++            "type": "string"
++          }
++        },
++        "required": [
++          "imo"
++        ],
++        "title": "WatchIn",
++        "type": "object"
++      },
++      "WatchOut": {
++        "properties": {
++          "band": {
++            "$ref": "#/components/schemas/RiskBand"
++          },
++          "imo": {
++            "title": "Imo",
++            "type": "integer"
++          },
++          "name": {
++            "title": "Name",
++            "type": "string"
++          },
++          "note": {
++            "title": "Note",
++            "type": "string"
++          },
++          "score": {
++            "title": "Score",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "imo",
++          "name",
++          "note",
++          "score",
++          "band"
++        ],
++        "title": "WatchOut",
++        "type": "object"
+       }
+     }
+   },
+@@ -1453,6 +1504,139 @@
+           "vessels"
+         ]
+       }
++    },
++    "/watchlist": {
++      "get": {
++        "description": "Watched vessels with their current score, highest risk first.",
++        "operationId": "read_watchlist_watchlist_get",
++        "parameters": [
++          {
++            "in": "query",
++            "name": "as_of",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "As Of"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "items": {
++                    "$ref": "#/components/schemas/WatchOut"
++                  },
++                  "title": "Response Read Watchlist Watchlist Get",
++                  "type": "array"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "Read Watchlist",
++        "tags": [
++          "watchlist"
++        ]
++      },
++      "post": {
++        "operationId": "watch_vessel_watchlist_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/WatchIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "201": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "additionalProperties": {
++                    "type": "integer"
++                  },
++                  "title": "Response Watch Vessel Watchlist Post",
++                  "type": "object"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "Watch Vessel",
++        "tags": [
++          "watchlist"
++        ]
++      }
++    },
++    "/watchlist/{imo}": {
++      "delete": {
++        "operationId": "unwatch_vessel_watchlist__imo__delete",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "imo",
++            "required": true,
++            "schema": {
++              "title": "Imo",
++              "type": "integer"
++            }
++          }
++        ],
++        "responses": {
++          "204": {
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "Unwatch Vessel",
++        "tags": [
++          "watchlist"
++        ]
++      }
+     }
+   }
+ }
+diff --git a/services/risk-api/src/risk_api/api/watchlist.py b/services/risk-api/src/risk_api/api/watchlist.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..358bafb66e3a6837668f6771432fe5a1997e8183
+--- /dev/null
++++ b/services/risk-api/src/risk_api/api/watchlist.py
+@@ -0,0 +1,65 @@
++from datetime import UTC, date, datetime
++from typing import Annotated
++
++from fastapi import APIRouter, HTTPException, Query
++from pydantic import BaseModel, Field
++from sqlalchemy import select
++
++from risk_api.api.deps import SessionDep
++from risk_api.api.scores import snapshot_of
++from risk_api.models import Vessel, WatchlistEntry
++from risk_api.rules.scoring import RiskBand, score_vessel
++
++router = APIRouter(prefix="/watchlist", tags=["watchlist"])
++
++
++class WatchIn(BaseModel):
++    imo: int
++    note: str = Field(default="", max_length=500)
++
++
++class WatchOut(BaseModel):
++    imo: int
++    name: str
++    note: str
++    score: int
++    band: RiskBand
++
++
++@router.post("", status_code=201)
++def watch_vessel(body: WatchIn, session: SessionDep) -> dict[str, int]:
++    if session.get(Vessel, body.imo) is None:
++        raise HTTPException(status_code=404, detail=f"vessel {body.imo} not found")
++    session.add(WatchlistEntry(vessel_imo=body.imo, note=body.note))
++    session.flush()
++    return {"imo": body.imo}
++
++
++@router.get("", response_model=list[WatchOut])
++def read_watchlist(
++    session: SessionDep,
++    as_of: Annotated[date | None, Query()] = None,
++) -> list[WatchOut]:
++    """Watched vessels with their current score, highest risk first."""
++    day = as_of or datetime.now(UTC).date()
++    rows = []
++    for entry in session.scalars(select(WatchlistEntry)):
++        result = score_vessel(snapshot_of(entry.vessel), day)
++        rows.append(
++            WatchOut(
++                imo=entry.vessel_imo,
++                name=entry.vessel.name,
++                note=entry.note,
++                score=result.score,
++                band=result.band,
++            )
++        )
++    return sorted(rows, key=lambda r: (-r.score, r.imo))
++
++
++@router.delete("/{imo}", status_code=204)
++def unwatch_vessel(imo: int, session: SessionDep) -> None:
++    entry = session.get(WatchlistEntry, imo)
++    if entry is None:
++        raise HTTPException(status_code=404, detail=f"vessel {imo} is not on the watchlist")
++    session.delete(entry)
+diff --git a/services/risk-api/src/risk_api/main.py b/services/risk-api/src/risk_api/main.py
+index 556ea938c7bd856f64b376b20fa0490966cbb318..7fdd6ba6b6d3672b75a86d0ad9d536f2a5558f87 100644
+--- a/services/risk-api/src/risk_api/main.py
++++ b/services/risk-api/src/risk_api/main.py
+@@ -1,7 +1,7 @@
+ from fastapi import FastAPI
+ from sqlalchemy import Engine
+ 
+-from risk_api.api import batch, history, reference, scores, vessels
++from risk_api.api import batch, history, reference, scores, vessels, watchlist
+ from risk_api.config import database_url
+ from risk_api.db import make_engine, make_session_factory
+ 
+@@ -19,4 +19,5 @@ def create_app(engine: Engine | None = None) -> FastAPI:
+     app.include_router(reference.router)
+     app.include_router(batch.router)
+     app.include_router(history.router)
++    app.include_router(watchlist.router)
+     return app
+diff --git a/services/risk-api/src/risk_api/models.py b/services/risk-api/src/risk_api/models.py
+index 6f0d051fc5f7a0487fb9489941df8ce621ff32b2..9c448f89dbefc01039c02975b33d59a5293d9e2a 100644
+--- a/services/risk-api/src/risk_api/models.py
++++ b/services/risk-api/src/risk_api/models.py
+@@ -59,3 +59,12 @@ class SanctionsHit(Base):
+     delisted_on: Mapped[date | None]
+ 
+     vessel: Mapped[Vessel] = relationship(back_populates="sanctions_hits")
++
++
++class WatchlistEntry(Base):
++    __tablename__ = "watchlist"
++
++    vessel_imo: Mapped[int] = mapped_column(ForeignKey("vessels.imo"), primary_key=True)
++    note: Mapped[str] = mapped_column(String(500), default="")
++
++    vessel: Mapped[Vessel] = relationship()

@@ -1,0 +1,12 @@
+id: FB-07
+title: 'feat(api): delete a port call recorded in error'
+category: feature
+service: services/risk-api
+language: python
+base_commit: 45dbc409fde5c1c2cfb6159ed63aee1ca99f0c7b
+gold_commit: adb1049eed901babb3a6b901121a5ebe285734a3
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/vessels.py
+hidden_tests:
+- services/risk-api/tests/test_delete_port_call.py

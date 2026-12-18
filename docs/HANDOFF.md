@@ -1,95 +1,94 @@
 # Handoff: how to continue the work
 
-Written 2026-12-17 at the end of the first session. For whoever picks this up
+Written 2026-12-17; updated at the end of H0. For whoever picks this up
 next, human or agent. Read `docs/PLAN.md` first; this file says where things
 stand and what to do next. The full plan is also in the claude.ai doc "Build
 plans: agentic portfolio projects"
 (https://claude.ai/artifact/U3pnWn2qDRHrfM6wCdxWGC).
 
-## 1. Where things stand
+## 1. Where things stand (end of H0)
 
-| Repo | Branch | State |
-|---|---|---|
-| `job-ready-projects/fairway` | `main` | one empty "initial commit" |
-| | `feat/risk-api-first-slice` | 6 commits, pushed. PR not opened yet (see 4) |
-| `job-ready-projects/helmsman` | `main` | one empty "initial commit" |
-| | `docs/plan-and-scorecard` | plan, ADR 0001, scorecard, traceability matrix, this file. PR not opened yet |
-| `shipyard` | — | not created; not needed until S1 |
+H0 is done locally and pushed; it is complete once the PRs below are merged.
+**40 of 40 Fairway-Bench tasks are valid**
+([report](../evals/fairway_bench/reports/validation.md)).
 
-Decided and agreed with Thang:
+### Branches waiting for review
 
-- Three repos, not a monorepo (`helmsman/docs/adr/0001-repo-layout.md`).
-  Fairway-Bench lives in `helmsman/evals/fairway_bench/`, never in `fairway`.
-- All work goes in through pull requests. `main` is never pushed to directly
-  after the initial commit. Thang reviews and merges.
-- Commits are authored as "Claude"; Thang said that is fine.
-- No API money is spent and no new GitHub repos are created without Thang's
-  confirmation. H0 needs neither.
+GitHub API access from the session was blocked, so the PRs have to be opened
+by hand (GitHub prints a "Create a pull request" link after each push). Each
+branch builds on the one before it, so open each PR against the previous
+branch, or merge them in this order:
 
-### Fairway risk-api (done in the first PR)
+| Repo | Branch | Base | What |
+|---|---|---|---|
+| fairway | `feat/risk-api-first-slice` | `main` | risk-api: rules, models, first 14 endpoints, ADR 0001 |
+| fairway | `ci/checks-and-openapi` | previous | CI (SQLite, Postgres 16), compose file, committed OpenAPI spec |
+| fairway | `feat/ais-ingest` | previous | .NET 8 worker, ADR 0002, .NET CI job |
+| fairway | `bench/tasks-01-13` | previous | contributing guide; tasks FB-01 to FB-13 |
+| fairway | `bench/tasks-14-27` | previous | tasks FB-14 to FB-27 |
+| fairway | `bench/tasks-28-40` | previous | tasks FB-28 to FB-40, plus ais-ingest sending the API key |
+| helmsman | `docs/plan-and-scorecard` | `main` | plan, repo-layout ADR, scorecard, traceability, this file |
+| helmsman | `feat/fairway-bench` | previous | `helmsman-bench` tool, 40 tasks, validation report, ADR 0002 |
 
-`services/risk-api`: Python 3.12+, FastAPI, SQLAlchemy 2, Pydantic 2, uv.
+**Merge Fairway PRs with a merge commit, never squash.** Task commits are
+found by trailer, so rebase-merging is safe but changes hashes: re-run
+`helmsman-bench extract` and `validate` afterwards and commit the result.
 
-- `rules/`: pure scoring functions of a `VesselSnapshot` and an `as_of` date.
-  Factors: flag list (white 0 / grey 12 / unknown 15 / black 25), age bands
-  (0 / 5 / 12 / 20), detentions in 36 months (10 each, cap 25), high-risk port
-  calls in 12 months (3 each, cap 15), active sanctions (40). Total capped at
-  100. Bands low <25, medium <50, high <75, critical >=75 or any active
-  sanctions. IMO check-digit validation.
-- 14 endpoints: health, vessel CRUD, list/add detentions, port calls,
-  sanctions hits, `GET /vessels/{imo}/risk-score?as_of=`,
-  `GET /reference/flags/{flag}`.
-- Tests: 53, in-memory SQLite per test (fairway ADR 0001). ruff and mypy
-  strict are clean.
+### What exists
+
+- **fairway/risk-api**: Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, uv.
+  26 API operations; scoring rules are pure functions of a snapshot, an `as_of`
+  date and a `ScoringPolicy`; writes need `X-API-Key` (`FAIRWAY_API_KEY`).
+  131 tests on SQLite and on Postgres 16; ruff, mypy strict.
+- **fairway/ais-ingest**: .NET 8 worker: untrusted JSON position reports to
+  port calls via geofences, posted to risk-api. 39 xUnit tests, nullable on,
+  warnings as errors.
+- **helmsman/helmsman-bench**: `extract` and `validate` commands, typed
+  Pydantic models, 23 tests on a synthetic repo.
+- **helmsman/evals/fairway_bench**: 40 tasks (15 bug, 15 feature, 5 refactor,
+  5 security; 8 C#), each with a hand-written `issue.md`.
 
 Check it still works:
 
 ```bash
-cd fairway/services/risk-api && uv sync && uv run pytest -q \
-  && uv run ruff check . && uv run mypy src tests
+cd fairway/services/risk-api && uv sync && uv run pytest -q && uv run mypy src tests scripts
+cd ../ais-ingest && dotnet test
+cd ../../../helmsman && uv sync && uv run pytest -q
+uv run helmsman-bench validate --repo ../fairway   # about 5 minutes, needs .NET 8
 ```
 
-## 2. Next work, in order (rest of H0)
+### Decisions made without Thang (recorded, easy to revisit)
 
-H0 is done when every one of 40 gold patches passes its hidden tests and the
-base commit fails them. Do these as separate small PRs.
+- Bug tasks come from feature commits that shipped a subtle defect, fixed by a
+  later commit ([ADR 0002](adr/0002-fairway-bench-design.md)). The bench README
+  says the bugs are seeded.
+- ais-ingest writes through risk-api's HTTP API, not the database (fairway
+  ADR 0002).
+- risk-api fails closed: with no `FAIRWAY_API_KEY` set, writes return 503.
+- Validation compares exit codes. The report shows the line explaining each
+  base failure; all 40 were checked by hand: assertion failures, or missing
+  modules/types for refactors and new APIs, as intended.
 
-1. **Fairway CI** (`fairway/.github/workflows/ci.yml`): ruff, mypy, pytest on
-   SQLite, and a second job against a Postgres 16 service container, as ADR 0001
-   promises. Add `docker-compose.yml` with Postgres for local runs.
-2. **OpenAPI spec**: export `openapi.json` into the repo and add a test that
-   fails if it is out of date.
-3. **ais-ingest** (`services/ais-ingest`): .NET 8 worker service.
-   - Reads AIS messages from a queue behind an `IMessageSource` interface (an
-     in-memory or file-backed source for tests; Azure Service Bus adapter later).
-   - Detects port arrival/departure from position and speed against a small
-     port-geofence table, and calls risk-api `POST /vessels/{imo}/port-calls`.
-   - xUnit tests. The container used in session 1 had no `dotnet`; install the
-     .NET 8 SDK first.
-   - Keep it small: the plan cuts any second .NET service.
-4. **Write Fairway's history so it can become a benchmark.** Fairway-Bench tasks
-   are made by reverting finished commits, so each future feature, fix and
-   refactor should land as one self-contained commit with its tests. Aim for
-   the mix the bench needs: 15 bug fixes, 15 small features, 5 refactors,
-   5 security-sensitive, with 8 touching .NET. Be honest in the bench README that
-   the bugs are seeded by us.
-5. **Fairway-Bench format** in `helmsman/evals/fairway_bench/`:
-   ```
-   tasks/<id>/
-     task.yaml        # id, category, language, base_commit, gold_commit, title
-     issue.md         # the GitHub issue text the agent sees
-     gold.patch       # the finished change (source only)
-     hidden_tests/    # tests the agent never sees
-   ```
-   Validate `task.yaml` with a Pydantic model.
-6. **Bench validator** (`helmsman/evals/fairway_bench/validate.py`): for each
-   task, shallow-checkout `fairway` at `base_commit`, add hidden tests, run them
-   and expect failure; apply `gold.patch`, run them again and expect success.
-   Write a JSON + Markdown report. That report is the H0 evidence.
-7. **Re-score** `docs/SCORECARD.md` and `docs/TRACEABILITY.md` when H0 lands.
+### Known gaps
 
-After H0 comes H1 (walking skeleton: state machine, Grooming, Developer Agent,
-PR step). That spends API money, so confirm with Thang before starting.
+- CI workflows in both repos have not run on GitHub yet; they run when the
+  PRs are opened. Locally, every step they run passes.
+- Deleting a vessel that is on the watchlist fails on Postgres (foreign key;
+  SQLite doesn't enforce it, so tests pass). Left in as a candidate for a
+  future task; the validator only runs SQLite.
+- `ais-ingest` reads from a JSON-lines file; the Service Bus source belongs
+  with the Azure work in H4.
+
+## 2. Next work: H1 (needs Thang's go-ahead: it spends API money)
+
+H1 is the walking skeleton: state machine (steps 1, 3, 8, 12 real; others
+pass-through), Grooming call, Developer Agent (Claude Agent SDK) in an isolated
+container, deterministic push and draft PR. Done when one Fairway-Bench task
+goes issue -> draft PR unattended. Suggested first task: FB-01 (smallest).
+
+Before starting, confirm with Thang: the API budget for H1, which test repo or
+fork the agent may open PRs against (not `fairway` itself, whose history is
+the benchmark), and GitHub App or token setup for the orchestrator.
 
 ## 3. Rules to keep
 

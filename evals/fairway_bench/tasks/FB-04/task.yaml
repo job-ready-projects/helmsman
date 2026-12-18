@@ -1,0 +1,12 @@
+id: FB-04
+title: 'feat(api): X-Total-Count header on GET /vessels'
+category: feature
+service: services/risk-api
+language: python
+base_commit: 9daa9a0cebdc6ff2da0f58e30bd54cc976ce246e
+gold_commit: 443d532cd5d3e62471c8a67a975231928f93ddd3
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/vessels.py
+hidden_tests:
+- services/risk-api/tests/test_pagination.py

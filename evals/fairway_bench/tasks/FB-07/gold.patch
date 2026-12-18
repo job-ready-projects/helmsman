@@ -1,0 +1,76 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 2d1f038b912e52d4776136dd492da75b90f72635..0fdf9575651c44a4be63418c178c7692a3d3f259 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -1148,6 +1148,51 @@
+         ]
+       }
+     },
++    "/vessels/{imo}/port-calls/{call_id}": {
++      "delete": {
++        "description": "Remove a port call recorded in error.",
++        "operationId": "delete_port_call_vessels__imo__port_calls__call_id__delete",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "call_id",
++            "required": true,
++            "schema": {
++              "title": "Call Id",
++              "type": "integer"
++            }
++          },
++          {
++            "in": "path",
++            "name": "imo",
++            "required": true,
++            "schema": {
++              "title": "Imo",
++              "type": "integer"
++            }
++          }
++        ],
++        "responses": {
++          "204": {
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "Delete Port Call",
++        "tags": [
++          "vessels"
++        ]
++      }
++    },
+     "/vessels/{imo}/risk-score": {
+       "get": {
+         "operationId": "read_risk_score_vessels__imo__risk_score_get",
+diff --git a/services/risk-api/src/risk_api/api/vessels.py b/services/risk-api/src/risk_api/api/vessels.py
+index c2786d074e217db1918885f96736331b8873308e..0e2f2f3846a5c9d754025ffb63ac2f36412490f2 100644
+--- a/services/risk-api/src/risk_api/api/vessels.py
++++ b/services/risk-api/src/risk_api/api/vessels.py
+@@ -99,6 +99,15 @@ def add_port_call(body: PortCallIn, vessel: VesselDep, session: SessionDep) -> P
+     return call
+ 
+ 
++@router.delete("/{imo}/port-calls/{call_id}", status_code=204)
++def delete_port_call(call_id: int, vessel: VesselDep, session: SessionDep) -> None:
++    """Remove a port call recorded in error."""
++    call = session.get(PortCall, call_id)
++    if call is None:
++        raise HTTPException(status_code=404, detail=f"port call {call_id} not found")
++    session.delete(call)
++
++
+ @router.post("/{imo}/sanctions-hits", status_code=201, response_model=SanctionsHitOut)
+ def add_sanctions_hit(body: SanctionsHitIn, vessel: VesselDep, session: SessionDep) -> SanctionsHit:
+     hit = SanctionsHit(vessel=vessel, **body.model_dump())

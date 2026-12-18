@@ -1,0 +1,19 @@
+id: FB-13
+title: 'feat(rules): flag hopping adds 10 points'
+category: feature
+service: services/risk-api
+language: python
+base_commit: 3303604067ed36c7c3cf29ee6365007732dccdc8
+gold_commit: 84c1abf4880ba1675032f608f67d5a3d4e908936
+gold_files:
+- README.md
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/scores.py
+- services/risk-api/src/risk_api/api/vessels.py
+- services/risk-api/src/risk_api/models.py
+- services/risk-api/src/risk_api/rules/scoring.py
+- services/risk-api/src/risk_api/schemas.py
+hidden_tests:
+- services/risk-api/tests/test_flag_changes_api.py
+- services/risk-api/tests/test_risk_score_api.py
+- services/risk-api/tests/test_rules.py

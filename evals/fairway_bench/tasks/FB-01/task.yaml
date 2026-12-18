@@ -1,0 +1,12 @@
+id: FB-01
+title: 'fix(api): reject explicit nulls in PATCH /vessels/{imo}'
+category: bug
+service: services/risk-api
+language: python
+base_commit: 68bdd93579a35e78d7b052a740a4847a03aea9e8
+gold_commit: 89d4bbc48ff3a2b136ea051d022a027d66661156
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/schemas.py
+hidden_tests:
+- services/risk-api/tests/test_vessels_api.py

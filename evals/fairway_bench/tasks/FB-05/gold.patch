@@ -1,0 +1,144 @@
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 91490305b1327466e53857deb52e0a0a924df531..a8f9a391d31e3e10d411c477ca9bc3c12c982dc6 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -231,6 +231,24 @@
+         "title": "PortCallOut",
+         "type": "object"
+       },
++      "PortOut": {
++        "properties": {
++          "high_risk": {
++            "title": "High Risk",
++            "type": "boolean"
++          },
++          "locode": {
++            "title": "Locode",
++            "type": "string"
++          }
++        },
++        "required": [
++          "locode",
++          "high_risk"
++        ],
++        "title": "PortOut",
++        "type": "object"
++      },
+       "RiskBand": {
+         "enum": [
+           "low",
+@@ -566,6 +584,73 @@
+         ]
+       }
+     },
++    "/reference/ports/high-risk": {
++      "get": {
++        "operationId": "list_high_risk_ports_reference_ports_high_risk_get",
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "items": {
++                    "type": "string"
++                  },
++                  "title": "Response List High Risk Ports Reference Ports High Risk Get",
++                  "type": "array"
++                }
++              }
++            },
++            "description": "Successful Response"
++          }
++        },
++        "summary": "List High Risk Ports",
++        "tags": [
++          "reference"
++        ]
++      }
++    },
++    "/reference/ports/{locode}": {
++      "get": {
++        "operationId": "read_port_reference_ports__locode__get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "locode",
++            "required": true,
++            "schema": {
++              "title": "Locode",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/PortOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "Read Port",
++        "tags": [
++          "reference"
++        ]
++      }
++    },
+     "/risk-scores/batch": {
+       "post": {
+         "description": "Score many vessels in one call. Results keep the order of the request.",
+diff --git a/services/risk-api/src/risk_api/api/reference.py b/services/risk-api/src/risk_api/api/reference.py
+index 5568c6b296f48c470a83cb1c4ce1b3e3e5985edf..d018836adcfa89d03e5b615c3b04c6f0ee982193 100644
+--- a/services/risk-api/src/risk_api/api/reference.py
++++ b/services/risk-api/src/risk_api/api/reference.py
+@@ -1,7 +1,8 @@
+ from fastapi import APIRouter
+ 
+ from risk_api.rules.flags import classify_flag
+-from risk_api.schemas import FlagCode, FlagOut
++from risk_api.rules.ports import HIGH_RISK_PORTS, is_high_risk_port
++from risk_api.schemas import FlagCode, FlagOut, PortOut
+ 
+ router = APIRouter(prefix="/reference", tags=["reference"])
+ 
+@@ -9,3 +10,13 @@ router = APIRouter(prefix="/reference", tags=["reference"])
+ @router.get("/flags/{flag}", response_model=FlagOut)
+ def read_flag(flag: FlagCode) -> FlagOut:
+     return FlagOut(flag=flag, listing=classify_flag(flag).value)
++
++
++@router.get("/ports/high-risk", response_model=list[str])
++def list_high_risk_ports() -> list[str]:
++    return sorted(HIGH_RISK_PORTS)
++
++
++@router.get("/ports/{locode}", response_model=PortOut)
++def read_port(locode: str) -> PortOut:
++    return PortOut(locode=locode, high_risk=is_high_risk_port(locode))
+diff --git a/services/risk-api/src/risk_api/schemas.py b/services/risk-api/src/risk_api/schemas.py
+index 40f8c7d2f811a996b23d7df630b5cb4a2b74296f..85dc73c3defe22eb7bf3f5e59ecbcd2c9ed26745 100644
+--- a/services/risk-api/src/risk_api/schemas.py
++++ b/services/risk-api/src/risk_api/schemas.py
+@@ -125,3 +125,8 @@ class RiskScoreOut(_Out):
+ class FlagOut(BaseModel):
+     flag: str
+     listing: str
++
++
++class PortOut(BaseModel):
++    locode: str
++    high_risk: bool

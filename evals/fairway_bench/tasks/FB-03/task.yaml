@@ -1,0 +1,12 @@
+id: FB-03
+title: 'feat(api): search vessels by name'
+category: feature
+service: services/risk-api
+language: python
+base_commit: d79125378903d45fa8b57338dda603b44903f16a
+gold_commit: 9daa9a0cebdc6ff2da0f58e30bd54cc976ce246e
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/api/vessels.py
+hidden_tests:
+- services/risk-api/tests/test_vessel_search.py

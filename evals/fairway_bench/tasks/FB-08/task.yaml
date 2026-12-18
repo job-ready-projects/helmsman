@@ -1,0 +1,12 @@
+id: FB-08
+title: 'feat(api): accept only known sanctions lists'
+category: feature
+service: services/risk-api
+language: python
+base_commit: adb1049eed901babb3a6b901121a5ebe285734a3
+gold_commit: 912522fb82881cca6bb171eb39080cfcd0c39d1f
+gold_files:
+- services/risk-api/openapi.json
+- services/risk-api/src/risk_api/schemas.py
+hidden_tests:
+- services/risk-api/tests/test_sanctions_lists.py

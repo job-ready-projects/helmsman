@@ -1,0 +1,346 @@
+diff --git a/README.md b/README.md
+index 48fe1ccfafe91af0a616443dfb9a9de214aac30f..f28f80efada14a7eb7d374f165e3e78084015ea6 100644
+--- a/README.md
++++ b/README.md
+@@ -27,7 +27,7 @@ uv run python scripts/export_openapi.py
+ FAIRWAY_DATABASE_URL=postgresql+psycopg://... uv run uvicorn --factory risk_api.main:create_app
+ ```
+ 
+-The score is the sum of five factors, capped at 100:
++The score is the sum of six factors, capped at 100:
+ 
+ | Factor | Points |
+ |---|---|
+@@ -35,6 +35,7 @@ The score is the sum of five factors, capped at 100:
+ | Age | under 5 years 0, 5 to 14: 5, 15 to 24: 12, 25 and over: 20 |
+ | Detentions, last 36 months | 10 each, at most 25 |
+ | High-risk port calls, last 12 months | 3 each, at most 15 |
++| Flag changes, last 24 months | 10 if 2 or more ("flag hopping") |
+ | Active sanctions listing | 40 |
+ 
+ Bands: low (under 25), medium (25 to 49), high (50 to 74), critical (75 and
+diff --git a/services/risk-api/openapi.json b/services/risk-api/openapi.json
+index 4bc84de972ac40625e460dbd853f980978ec696d..497bbc26e0de0be2953106e7d504cee394449b62 100644
+--- a/services/risk-api/openapi.json
++++ b/services/risk-api/openapi.json
+@@ -132,6 +132,59 @@
+         "title": "FactorOut",
+         "type": "object"
+       },
++      "FlagChangeIn": {
++        "properties": {
++          "changed_on": {
++            "format": "date",
++            "title": "Changed On",
++            "type": "string"
++          },
++          "from_flag": {
++            "title": "From Flag",
++            "type": "string"
++          },
++          "to_flag": {
++            "title": "To Flag",
++            "type": "string"
++          }
++        },
++        "required": [
++          "changed_on",
++          "from_flag",
++          "to_flag"
++        ],
++        "title": "FlagChangeIn",
++        "type": "object"
++      },
++      "FlagChangeOut": {
++        "properties": {
++          "changed_on": {
++            "format": "date",
++            "title": "Changed On",
++            "type": "string"
++          },
++          "from_flag": {
++            "title": "From Flag",
++            "type": "string"
++          },
++          "id": {
++            "title": "Id",
++            "type": "integer"
++          },
++          "to_flag": {
++            "title": "To Flag",
++            "type": "string"
++          }
++        },
++        "required": [
++          "id",
++          "changed_on",
++          "from_flag",
++          "to_flag"
++        ],
++        "title": "FlagChangeOut",
++        "type": "object"
++      },
+       "FlagOut": {
+         "properties": {
+           "flag": {
+@@ -1230,6 +1283,103 @@
+         ]
+       }
+     },
++    "/vessels/{imo}/flag-changes": {
++      "get": {
++        "operationId": "list_flag_changes_vessels__imo__flag_changes_get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "imo",
++            "required": true,
++            "schema": {
++              "title": "Imo",
++              "type": "integer"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "items": {
++                    "$ref": "#/components/schemas/FlagChangeOut"
++                  },
++                  "title": "Response List Flag Changes Vessels  Imo  Flag Changes Get",
++                  "type": "array"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "List Flag Changes",
++        "tags": [
++          "vessels"
++        ]
++      },
++      "post": {
++        "description": "Record a re-flagging. Does not change the vessel's current flag.",
++        "operationId": "add_flag_change_vessels__imo__flag_changes_post",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "imo",
++            "required": true,
++            "schema": {
++              "title": "Imo",
++              "type": "integer"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/FlagChangeIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "201": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/FlagChangeOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "summary": "Add Flag Change",
++        "tags": [
++          "vessels"
++        ]
++      }
++    },
+     "/vessels/{imo}/port-calls": {
+       "get": {
+         "operationId": "list_port_calls_vessels__imo__port_calls_get",
+diff --git a/services/risk-api/src/risk_api/api/scores.py b/services/risk-api/src/risk_api/api/scores.py
+index 94bdda3addc75fdb8af8583582a78a6b1eb05105..d1ffce0fcf8a1eef9dccae8d9532cbb14b5638dd 100644
+--- a/services/risk-api/src/risk_api/api/scores.py
++++ b/services/risk-api/src/risk_api/api/scores.py
+@@ -19,6 +19,7 @@ def snapshot_of(vessel: Vessel) -> VesselSnapshot:
+         detention_dates=tuple(d.detained_on for d in vessel.detentions),
+         port_calls=tuple((c.port, c.arrived_on) for c in vessel.port_calls),
+         sanctions=tuple(SanctionsRecord(h.listed_on, h.delisted_on) for h in vessel.sanctions_hits),
++        flag_change_dates=tuple(c.changed_on for c in vessel.flag_changes),
+     )
+ 
+ 
+diff --git a/services/risk-api/src/risk_api/api/vessels.py b/services/risk-api/src/risk_api/api/vessels.py
+index 0e2f2f3846a5c9d754025ffb63ac2f36412490f2..eddbb4b470f8dc5104c3dbc8696763e1f6cde085 100644
+--- a/services/risk-api/src/risk_api/api/vessels.py
++++ b/services/risk-api/src/risk_api/api/vessels.py
+@@ -4,10 +4,12 @@ from fastapi import APIRouter, HTTPException, Query, Response
+ from sqlalchemy import func, select
+ 
+ from risk_api.api.deps import SessionDep, VesselDep
+-from risk_api.models import Detention, PortCall, SanctionsHit, Vessel
++from risk_api.models import Detention, FlagChange, PortCall, SanctionsHit, Vessel
+ from risk_api.schemas import (
+     DetentionIn,
+     DetentionOut,
++    FlagChangeIn,
++    FlagChangeOut,
+     PortCallIn,
+     PortCallOut,
+     SanctionsHitIn,
+@@ -114,3 +116,17 @@ def add_sanctions_hit(body: SanctionsHitIn, vessel: VesselDep, session: SessionD
+     session.add(hit)
+     session.flush()
+     return hit
++
++
++@router.get("/{imo}/flag-changes", response_model=list[FlagChangeOut])
++def list_flag_changes(vessel: VesselDep) -> list[FlagChange]:
++    return sorted(vessel.flag_changes, key=lambda c: c.changed_on)
++
++
++@router.post("/{imo}/flag-changes", status_code=201, response_model=FlagChangeOut)
++def add_flag_change(body: FlagChangeIn, vessel: VesselDep, session: SessionDep) -> FlagChange:
++    """Record a re-flagging. Does not change the vessel's current flag."""
++    change = FlagChange(vessel=vessel, **body.model_dump())
++    session.add(change)
++    session.flush()
++    return change
+diff --git a/services/risk-api/src/risk_api/models.py b/services/risk-api/src/risk_api/models.py
+index 9c448f89dbefc01039c02975b33d59a5293d9e2a..070147de9890e5b461c4cad88d66844c81baac23 100644
+--- a/services/risk-api/src/risk_api/models.py
++++ b/services/risk-api/src/risk_api/models.py
+@@ -23,6 +23,9 @@ class Vessel(Base):
+     sanctions_hits: Mapped[list["SanctionsHit"]] = relationship(
+         back_populates="vessel", cascade="all, delete-orphan"
+     )
++    flag_changes: Mapped[list["FlagChange"]] = relationship(
++        back_populates="vessel", cascade="all, delete-orphan"
++    )
+ 
+ 
+ class Detention(Base):
+@@ -61,6 +64,18 @@ class SanctionsHit(Base):
+     vessel: Mapped[Vessel] = relationship(back_populates="sanctions_hits")
+ 
+ 
++class FlagChange(Base):
++    __tablename__ = "flag_changes"
++
++    id: Mapped[int] = mapped_column(primary_key=True)
++    vessel_imo: Mapped[int] = mapped_column(ForeignKey("vessels.imo"), index=True)
++    changed_on: Mapped[date]
++    from_flag: Mapped[str] = mapped_column(String(2))
++    to_flag: Mapped[str] = mapped_column(String(2))
++
++    vessel: Mapped[Vessel] = relationship(back_populates="flag_changes")
++
++
+ class WatchlistEntry(Base):
+     __tablename__ = "watchlist"
+ 
+diff --git a/services/risk-api/src/risk_api/rules/scoring.py b/services/risk-api/src/risk_api/rules/scoring.py
+index 1d5ecc2e626591ef07f512bd3d4684fbe42739f4..cc26fd019b06f68313050a0e6c85b5449f59329b 100644
+--- a/services/risk-api/src/risk_api/rules/scoring.py
++++ b/services/risk-api/src/risk_api/rules/scoring.py
+@@ -15,6 +15,7 @@ from risk_api.rules.ports import is_high_risk_port
+ 
+ DETENTION_WINDOW = timedelta(days=3 * 365)
+ PORT_CALL_WINDOW = timedelta(days=365)
++FLAG_CHANGE_WINDOW = timedelta(days=2 * 365)
+ 
+ FLAG_POINTS = {
+     FlagList.WHITE: 0,
+@@ -27,6 +28,8 @@ DETENTION_CAP = 25
+ POINTS_PER_HIGH_RISK_CALL = 3
+ PORT_CALL_CAP = 15
+ SANCTIONS_POINTS = 40
++FLAG_HOPPING_CHANGES = 2
++FLAG_HOPPING_POINTS = 10
+ MAX_SCORE = 100
+ 
+ 
+@@ -57,6 +60,7 @@ class VesselSnapshot:
+     detention_dates: tuple[date, ...] = ()
+     port_calls: tuple[tuple[str, date], ...] = ()  # (UN/LOCODE, arrival date)
+     sanctions: tuple[SanctionsRecord, ...] = ()
++    flag_change_dates: tuple[date, ...] = ()
+ 
+ 
+ @dataclass(frozen=True)
+@@ -118,6 +122,14 @@ def sanctions_factor(sanctions: tuple[SanctionsRecord, ...], as_of: date) -> Fac
+     return Factor("sanctions", points, f"{active} active sanctions listing(s)")
+ 
+ 
++def flag_change_factor(flag_change_dates: tuple[date, ...], as_of: date) -> Factor:
++    """Re-flagging repeatedly in a short time ("flag hopping") is a known evasion pattern."""
++    cutoff = as_of - FLAG_CHANGE_WINDOW
++    recent = sum(1 for d in flag_change_dates if d >= cutoff)
++    points = FLAG_HOPPING_POINTS if recent >= FLAG_HOPPING_CHANGES else 0
++    return Factor("flag_changes", points, f"{recent} flag change(s) in the last 24 months")
++
++
+ def band_for(score: int, *, sanctioned: bool) -> RiskBand:
+     """An active sanctions listing is always critical, whatever the total."""
+     if sanctioned or score >= 75:
+@@ -136,6 +148,7 @@ def score_vessel(vessel: VesselSnapshot, as_of: date) -> RiskScore:
+         age_factor(vessel.built_year, as_of),
+         detention_factor(vessel.detention_dates, as_of),
+         port_call_factor(vessel.port_calls, as_of),
++        flag_change_factor(vessel.flag_change_dates, as_of),
+         sanctions,
+     )
+     total = min(MAX_SCORE, sum(f.points for f in factors))
+diff --git a/services/risk-api/src/risk_api/schemas.py b/services/risk-api/src/risk_api/schemas.py
+index bc067b9e10f63c9dd5c06bdfbf970cbee19683c1..1cc95df8b330803af39e23e3df85de56324ee07c 100644
+--- a/services/risk-api/src/risk_api/schemas.py
++++ b/services/risk-api/src/risk_api/schemas.py
+@@ -122,6 +122,19 @@ class SanctionsHitOut(_Out):
+     delisted_on: date | None
+ 
+ 
++class FlagChangeIn(BaseModel):
++    changed_on: date
++    from_flag: FlagCode
++    to_flag: FlagCode
++
++
++class FlagChangeOut(_Out):
++    id: int
++    changed_on: date
++    from_flag: str
++    to_flag: str
++
++
+ class FactorOut(_Out):
+     name: str
+     points: int

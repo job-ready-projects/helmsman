@@ -1,6 +1,6 @@
 # ADR 0001: Three repositories, not a monorepo
 
-- Status: Proposed (awaiting Thang's confirmation)
+- Status: Accepted (Thang created the fairway and helmsman repos, 2026-12-17)
 - Date: 2026-12-17
 
 ## Context
