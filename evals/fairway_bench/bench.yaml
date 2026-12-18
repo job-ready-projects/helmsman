@@ -8,6 +8,10 @@ services:
     setup: [uv, sync, --frozen, --quiet]
     run_hidden: [uv, run, --frozen, pytest, -q, -p, no:cacheprovider, "{hidden}"]
     run_full: [uv, run, --frozen, pytest, -q, -p, no:cacheprovider]
+    run_lint:  # as in Fairway's CI
+      - [uv, run, --frozen, ruff, check, .]
+      - [uv, run, --frozen, ruff, format, --check, .]
+      - [uv, run, --frozen, mypy, src, tests]
     timeout_s: 600
   - path: services/ais-ingest
     language: csharp

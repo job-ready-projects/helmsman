@@ -7,26 +7,26 @@ Re-scored when a milestone lands. Strength scale:
 - **Partial**: built, not measured, or measured on a toy.
 - **Strong**: built, measured, and the evidence link works.
 
-Last scored: 2026-12-17 (H0 complete, pending merge). Nothing is Strong until
+Last scored: 2026-12-18 (H1 walking skeleton, pending merge). Nothing is Strong until
 there is a link in the evidence column.
 
 ## Essential (Project 1: Helmsman)
 
 | Job qualification | Application evidence | Strength |
 |---|---|---|
-| Production agentic pipelines | Twelve-step state machine running on Azure; a real issue -> draft PR run with trace | Planned (H1, H4) |
-| Strong typed Python | Pydantic models at every model boundary, mypy strict in CI, Hypothesis tests for the state machine. So far: `helmsman.bench` (typed models, mypy strict, 22 tests) and Fairway risk-api (mypy strict, 131 tests) | Partial (H0 tooling only; agent code from H1) |
-| Orchestration frameworks | LangGraph implementation of the looping agents + bake-off ADR against Microsoft Agent Framework/AutoGen on the same tasks, model held fixed (CrewAI optional); [ADR 0003](adr/0003-langgraph-main-framework.md) | Planned (H1, H5) |
-| Prompt engineering as versioned, tested artefacts | `prompts/<agent>/<version>.md`, pinned manifest, smoke eval gate on prompt PRs | Planned (H1, H3) |
-| Tool calling | Developer Agent tools behind a path/command policy wrapper; `tool_calls` audit table; adversarial tool-call tests | Planned (H1, H2) |
+| Production agentic pipelines | Twelve-step state machine running on Azure; a real issue -> draft PR run with trace. So far: [first unattended run](../evals/runs/h1-first-run/README.md), FB-01 issue to pushed branch and PR body in 141 s, crash/resume property-tested | Partial (H1 local; Azure in H4) |
+| Strong typed Python | Pydantic models at every model boundary, mypy strict in CI, Hypothesis tests for the state machine. So far: 27 modules mypy-strict, 94 tests including Hypothesis properties for crash/resume and path policy; Fairway risk-api (mypy strict, 131 tests) | Partial (measured in CI once merged) |
+| Orchestration frameworks | LangGraph implementation of the looping agents + bake-off ADR against Microsoft Agent Framework/AutoGen on the same tasks, model held fixed (CrewAI optional); [ADR 0003](adr/0003-langgraph-main-framework.md). So far: Developer Agent as a LangGraph graph with budgets (`agent/developer.py`) | Partial (H1 built; bake-off H5) |
+| Prompt engineering as versioned, tested artefacts | `prompts/<agent>/<version>.md`, pinned manifest, smoke eval gate on prompt PRs. So far: two prompts pinned by sha256, a test fails when a pinned prompt is edited | Partial (eval gate H3) |
+| Tool calling | Developer Agent tools behind a path/command policy wrapper; `tool_calls` audit table; adversarial tool-call tests. So far: all three built; the first run made 33 tool calls, 4 refused by policy ([log](../evals/runs/h1-first-run/tool-calls.jsonl)) | Partial (prompt-injection tests H2) |
 | RAG measured by recall@k | Tree-sitter chunking, hybrid search, 50-query set with recall@5/10 and MRR; RAG-vs-grep ablation | Planned (H3) |
-| Structured outputs | Grooming, plan, security and AC verdicts as validated schemas; contract tests on recorded responses | Planned (H1, H2) |
-| Agent eval, monitoring, reliability | Fairway-Bench report (resolved rate, pass^3, cost, p95), SigNoz dashboards, failure taxonomy. So far: the benchmark itself, 40 tasks each validated mechanically ([validation report](../evals/fairway_bench/reports/validation.md)) | Partial (benchmark ready; no agent results yet) |
-| Deterministic-vs-AI judgment | Decision record per step: why code, why model, what checks the model | Planned (H1, H2) |
+| Structured outputs | Grooming, plan, security and AC verdicts as validated schemas; contract tests on recorded responses. So far: grooming schema + code checks + retry | Partial (H1 grooming; rest H2) |
+| Agent eval, monitoring, reliability | Fairway-Bench report (resolved rate, pass^3, cost, p95), SigNoz dashboards, failure taxonomy. So far: 40 validated tasks ([validation report](../evals/fairway_bench/reports/validation.md)); `helmsman-bench score` with resolved and CI-clean; first agent score: FB-01 resolved, not CI-clean | Partial (1 task scored; full bench H3) |
+| Deterministic-vs-AI judgment | Decision record per step: why code, why model, what checks the model. So far: recorded for every step of every run and printed in the PR body ([example](../evals/runs/h1-first-run/decision-record.txt)) | Partial (gates in H2) |
 | AI in code review / tests / CI / PRs | Regression Test Agent, security review agent, AC validation, eval gate in CI, templated draft PRs | Planned (H2, H3) |
 | Azure with cost / latency / reliability | Bicep, OIDC deploys, Service Bus with DLQ, Container Apps Jobs, cost report, runbook | Planned (H4) |
 | Vector DB + embedding pipeline | Azure AI Search index (pgvector locally), incremental re-index on push | Planned (H3) |
-| Claude and multi-provider LLMs | Provider interface with Claude, OpenAI, Google, NVIDIA; per-step model routing; at least one published bench run on Claude; results by model | Planned (H1, H3, H5) |
+| Claude and multi-provider LLMs | Provider interface with Claude, OpenAI, Google, NVIDIA; per-step model routing; at least one published bench run on Claude; results by model. So far: Google + NVIDIA routed per role with fallbacks; Gemini multi-turn limitation found and recorded ([ADR 0004](adr/0004-h1-walking-skeleton-choices.md)) | Partial (Claude run needs a budget) |
 | Some C# / .NET | `ais-ingest` .NET 8 worker in Fairway (nullable, warnings as errors, 39 xUnit tests); 8 bench tasks in C#; results split by language at H5 | Partial (built; agent results by language at H5) |
 
 ## Advantages (Project 2: Shipyard)

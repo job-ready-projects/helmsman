@@ -1,0 +1,39 @@
+{
+  "task_id": "FB-01",
+  "applied": true,
+  "resolved": true,
+  "ci_clean": false,
+  "hidden": {
+    "command": "uv run --frozen pytest -q -p no:cacheprovider tests/test_vessels_api.py",
+    "exit_code": 0,
+    "duration_s": 2.99,
+    "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.............                                                            [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench/score-FB-01/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n13 passed, 1 warning in 0.45s"
+  },
+  "full": {
+    "command": "uv run --frozen pytest -q -p no:cacheprovider",
+    "exit_code": 0,
+    "duration_s": 3.15,
+    "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................                 [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/fastapi/testclient.py:1\n  /tmp/claude-0/s/681523968303/scratchpad/bench/score-FB-01/services/risk-api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n56 passed, 1 warning in 0.75s"
+  },
+  "lint": [
+    {
+      "command": "uv run --frozen ruff check .",
+      "exit_code": 1,
+      "duration_s": 0.05,
+      "tail": "1 | from fastapi.testclient import TestClient\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2 |\n3 | def test_patch_vessel_with_null_name_returns_422(client: TestClient, vessel: dict[str, object]) -> None:\n  |\nhelp: Organize imports\n  |\n2 |\n3 +\n4 | def test_patch_vessel_with_null_name_returns_422(client: TestClient, vessel: dict[str, object]) -> None:\n  |\n\nE501 Line too long (104 > 100)\n --> tests/test_patch_null.py:3:101\n  |\n1 | from fastapi.testclient import TestClient\n2 |\n3 | def test_patch_vessel_with_null_name_returns_422(client: TestClient, vessel: dict[str, object]) -> None:\n  |                                                                                                     ^^^^\n4 |     \"\"\"PATCH with name=null should return 422, not 500, and leave vessel unchanged.\"\"\"\n5 |     response = client.patch(\"/vessels/9074729\", json={\"name\": None})\n  |\n\nFound 5 errors.\n[*] 3 fixable with `--fix`."
+    },
+    {
+      "command": "uv run --frozen ruff format --check .",
+      "exit_code": 1,
+      "duration_s": 0.04,
+      "tail": "23 +\n24 |     # Verify vessel unchanged\n   -     get_response = client.get('/vessels/9074729')\n   -     print('Get vessel after:', get_response.status_code, get_response.json())\n25 +     get_response = client.get(\"/vessels/9074729\")\n26 +     print(\"Get vessel after:\", get_response.status_code, get_response.json())\n   |\n\nunformatted: File would be reformatted\n  --> tests/test_patch_null.py:3:1\n   |\n2  |\n   - def test_patch_vessel_with_null_name_returns_422(client: TestClient, vessel: dict[str, object]) -> None:\n3  +\n4  + def test_patch_vessel_with_null_name_returns_422(\n5  +     client: TestClient, vessel: dict[str, object]\n6  + ) -> None:\n7  |     \"\"\"PATCH with name=null should return 422, not 500, and leave vessel unchanged.\"\"\"\n8  |     response = client.patch(\"/vessels/9074729\", json={\"name\": None})\n9  |     print(f\"Status: {response.status_code}, Body: {response.json()}\")\n   -     assert response.status_code == 422\n10 +     assert response.status_code == 422\n   |\n\n2 files would be reformatted, 23 files already formatted"
+    },
+    {
+      "command": "uv run --frozen mypy src tests",
+      "exit_code": 0,
+      "duration_s": 5.19,
+      "tail": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nSuccess: no issues found in 23 source files"
+    }
+  ],
+  "note": ""
+}

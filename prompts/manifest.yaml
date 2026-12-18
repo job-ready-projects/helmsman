@@ -1,0 +1,7 @@
+# Pinned prompt versions. A test fails if a pinned file changes without a new version.
+groomer:
+  version: v1
+  sha256: 5ed9fd5daa1b24461682b9e87350571131eb15363f58440e48f3a14802db5e7d
+developer:
+  version: v1
+  sha256: 96de6640429728a3936766c45cd01c6eb368ad7eb00540315909dfaf045d57e8

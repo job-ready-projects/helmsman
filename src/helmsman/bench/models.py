@@ -35,6 +35,8 @@ class ServiceConfig(_Strict):
     setup: list[str] = Field(default_factory=list)
     run_hidden: list[str]
     run_full: list[str]
+    # The target's CI checks beyond tests (lint, format, types), for scoring agent patches.
+    run_lint: list[list[str]] = Field(default_factory=list)
     timeout_s: int = Field(default=900, gt=0)
 
     def owns(self, repo_path: str) -> bool:
