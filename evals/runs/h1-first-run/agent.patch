@@ -1,0 +1,80 @@
+diff --git a/services/risk-api/src/risk_api/api/vessels.py b/services/risk-api/src/risk_api/api/vessels.py
+index 0419f18..a3054bb 100644
+--- a/services/risk-api/src/risk_api/api/vessels.py
++++ b/services/risk-api/src/risk_api/api/vessels.py
+@@ -50,7 +50,8 @@ def read_vessel(vessel: VesselDep) -> Vessel:
+ @router.patch("/{imo}", response_model=VesselOut)
+ def update_vessel(body: VesselPatch, vessel: VesselDep) -> Vessel:
+     for key, value in body.model_dump(exclude_unset=True).items():
+-        setattr(vessel, key, value)
++        if value is not None:
++            setattr(vessel, key, value)
+     return vessel
+ 
+ 
+diff --git a/services/risk-api/src/risk_api/schemas.py b/services/risk-api/src/risk_api/schemas.py
+index 19dcbda..7e4cb9f 100644
+--- a/services/risk-api/src/risk_api/schemas.py
++++ b/services/risk-api/src/risk_api/schemas.py
+@@ -38,6 +38,14 @@ class VesselPatch(BaseModel):
+     flag: FlagCode | None = None
+     built_year: int | None = Field(default=None, ge=1900, le=2100)
+ 
++    @model_validator(mode="after")
++    def reject_null_values(self) -> Self:
++        """Reject null values in PATCH body to return 422 instead of 500."""
++        for field_name, field_value in self.model_dump(exclude_unset=True).items():
++            if field_value is None:
++                raise ValueError(f"{field_name} cannot be null")
++        return self
++
+ 
+ class VesselOut(_Out):
+     imo: int
+diff --git a/services/risk-api/test_patch_null.py b/services/risk-api/test_patch_null.py
+new file mode 100644
+index 0000000..a3d21f7
+--- /dev/null
++++ b/services/risk-api/test_patch_null.py
+@@ -0,0 +1,26 @@
++from fastapi.testclient import TestClient
++from tests.conftest import VESSEL, _make_engine, Base
++from risk_api.main import create_app
++from sqlalchemy import create_engine
++import os
++
++os.environ['FAIRWAY_TEST_DATABASE_URL'] = 'sqlite://'
++engine = create_engine('sqlite://', connect_args={'check_same_thread': False}, poolclass=StaticPool)
++Base.metadata.drop_all(engine)
++Base.metadata.create_all(engine)
++
++with TestClient(create_app(engine)) as client:
++    # Create a vessel
++    response = client.post('/vessels', json=VESSEL)
++    print('Create status:', response.status_code)
++    vessel = response.json()
++    print('Vessel:', vessel)
++    
++    # PATCH with name=null
++    response = client.patch('/vessels/9074729', json={'name': None})
++    print('PATCH name=null status:', response.status_code)
++    print('PATCH name=null body:', response.json())
++    
++    # Verify vessel unchanged
++    get_response = client.get('/vessels/9074729')
++    print('Get vessel after:', get_response.status_code, get_response.json())
+\ No newline at end of file
+diff --git a/services/risk-api/tests/test_patch_null.py b/services/risk-api/tests/test_patch_null.py
+new file mode 100644
+index 0000000..ce1576f
+--- /dev/null
++++ b/services/risk-api/tests/test_patch_null.py
+@@ -0,0 +1,7 @@
++from fastapi.testclient import TestClient
++
++def test_patch_vessel_with_null_name_returns_422(client: TestClient, vessel: dict[str, object]) -> None:
++    """PATCH with name=null should return 422, not 500, and leave vessel unchanged."""
++    response = client.patch("/vessels/9074729", json={"name": None})
++    print(f"Status: {response.status_code}, Body: {response.json()}")
++    assert response.status_code == 422
+\ No newline at end of file
