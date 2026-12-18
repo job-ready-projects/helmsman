@@ -1,98 +1,87 @@
 # Handoff: how to continue the work
 
-Written 2026-12-17; updated at the end of H0. For whoever picks this up
+Written 2026-12-17; updated 2026-12-18 for H1. For whoever picks this up
 next, human or agent. Read `docs/PLAN.md` first; this file says where things
 stand and what to do next. The full plan is also in the claude.ai doc "Build
 plans: agentic portfolio projects"
 (https://claude.ai/artifact/U3pnWn2qDRHrfM6wCdxWGC).
 
-## 1. Where things stand (end of H0)
+## 1. Where things stand (H1 walking skeleton built, pending merge)
 
-H0 is done locally and pushed; it is complete once the PRs below are merged.
-**40 of 40 Fairway-Bench tasks are valid**
-([report](../evals/fairway_bench/reports/validation.md)).
+H0 is merged (Fairway and Fairway-Bench, 40 of 40 tasks valid). H1 is on
+helmsman branch `feat/h1-walking-skeleton`, waiting for review: one issue goes
+to a pushed branch and a draft PR body with no human input.
 
-### Branches waiting for review
+**First unattended run** ([evidence](../evals/runs/h1-first-run/README.md)):
+FB-01, 141 s, 34 model calls, about 371k tokens, $0 on free tiers.
+- Fairway-Bench: **resolved** (hidden tests and full suite pass), **not
+  CI-clean** (ruff found a leftover scratch file and unformatted tests).
+- Step 9 now runs the target's full CI checks, and a retry continues from
+  the previous attempt. Neither has been tried on a live model yet.
 
-GitHub API access from the session was blocked, so the PRs have to be opened
-by hand (GitHub prints a "Create a pull request" link after each push). Each
-branch builds on the one before it, so open each PR against the previous
-branch, or merge them in this order:
-
-| Repo | Branch | Base | What |
-|---|---|---|---|
-| fairway | `feat/risk-api-first-slice` | `main` | risk-api: rules, models, first 14 endpoints, ADR 0001 |
-| fairway | `ci/checks-and-openapi` | previous | CI (SQLite, Postgres 16), compose file, committed OpenAPI spec |
-| fairway | `feat/ais-ingest` | previous | .NET 8 worker, ADR 0002, .NET CI job |
-| fairway | `bench/tasks-01-13` | previous | contributing guide; tasks FB-01 to FB-13 |
-| fairway | `bench/tasks-14-27` | previous | tasks FB-14 to FB-27 |
-| fairway | `bench/tasks-28-40` | previous | tasks FB-28 to FB-40, plus ais-ingest sending the API key |
-| helmsman | `docs/plan-and-scorecard` | `main` | plan, repo-layout ADR, scorecard, traceability, this file |
-| helmsman | `feat/fairway-bench` | previous | `helmsman-bench` tool, 40 tasks, validation report, ADR 0002 |
-| helmsman | `docs/adr-0003-framework-switch` | previous | ADR 0003: LangGraph replaces the Claude Agent SDK |
-
-**Merge Fairway PRs with a merge commit, never squash.** Task commits are
-found by trailer, so rebase-merging is safe but changes hashes: re-run
-`helmsman-bench extract` and `validate` afterwards and commit the result.
-
-### What exists
-
-- **fairway/risk-api**: Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, uv.
-  26 API operations; scoring rules are pure functions of a snapshot, an `as_of`
-  date and a `ScoringPolicy`; writes need `X-API-Key` (`FAIRWAY_API_KEY`).
-  131 tests on SQLite and on Postgres 16; ruff, mypy strict.
-- **fairway/ais-ingest**: .NET 8 worker: untrusted JSON position reports to
-  port calls via geofences, posted to risk-api. 39 xUnit tests, nullable on,
-  warnings as errors.
-- **helmsman/helmsman-bench**: `extract` and `validate` commands, typed
-  Pydantic models, 23 tests on a synthetic repo.
-- **helmsman/evals/fairway_bench**: 40 tasks (15 bug, 15 feature, 5 refactor,
-  5 security; 8 C#), each with a hand-written `issue.md`.
-
-Check it still works:
+### How to run it
 
 ```bash
-cd fairway/services/risk-api && uv sync && uv run pytest -q && uv run mypy src tests scripts
-cd ../ais-ingest && dotnet test
-cd ../../../helmsman && uv sync && uv run pytest -q
-uv run helmsman-bench validate --repo ../fairway   # about 5 minutes, needs .NET 8
+uv sync
+uv run pytest -q                                   # 94 tests, about 25 s
+export HELMSMAN_GITHUB_TOKEN=...                   # fine-grained, fairway-sandbox only
+uv run helmsman run --issue-file evals/fairway_bench/tasks/FB-01/issue.md --ref "Fairway-Bench FB-01"
+uv run helmsman show <run id>                      # decision record, tool calls, usage
+uv run helmsman resume <run id>                    # after a crash
+uv run helmsman-bench score --repo ../fairway --task FB-01 --patch .helmsman/runs/<run id>/agent.patch
 ```
 
-### Decisions made without Thang (recorded, easy to revisit)
+Before a run, reset the sandbox's `main` to the task's base commit. For FB-01
+that is `68bdd93`; take the base for any other task from its `task.yaml`. In
+the cloud session, the Google and NVIDIA keys are injected by the network
+proxy, so no environment variable is needed. Elsewhere, set
+`GOOGLE_API_KEY` and `NVIDIA_API_KEY`.
 
-- Bug tasks come from feature commits that shipped a subtle defect, fixed by a
-  later commit ([ADR 0002](adr/0002-fairway-bench-design.md)). The bench README
-  says the bugs are seeded.
-- ais-ingest writes through risk-api's HTTP API, not the database (fairway
-  ADR 0002).
-- risk-api fails closed: with no `FAIRWAY_API_KEY` set, writes return 503.
-- Validation compares exit codes. The report shows the line explaining each
-  base failure; all 40 were checked by hand: assertion failures, or missing
-  modules/types for refactors and new APIs, as intended.
+### What exists in H1
+
+| Module | Purpose |
+|---|---|
+| `pipeline/machine.py` | ordered steps, outcome recorded before moving on, resume by replay, `goto` for the test -> implement loop |
+| `pipeline/steps.py` | the twelve handlers; 4-7, 10 and 11 are recorded pass-throughs |
+| `pipeline/pr_body.py` | templated draft PR body |
+| `agent/groomer.py` | structured-output grooming, checked by code, one retry |
+| `agent/developer.py` | LangGraph tool loop with step, token, dollar and time budgets |
+| `agent/policy.py`, `agent/tools.py` | path and command policy; the tools; no-secret, no-network command environment |
+| `store.py` | runs, steps, append-only tool_calls (SQLite triggers) |
+| `llm.py`, `config.py`, `helmsman.yaml` | per-role models with fallbacks over OpenAI-compatible endpoints, budgets, policy, target |
+| `prompts.py`, `prompts/` | prompts pinned by sha256 |
+| `workspace.py`, `github.py` | clone/reset/diff/push with the token passed via env only; draft PR via API, falling back to a local `pr.md` |
+| `runner.py`, `cli.py` | `helmsman run / resume / show` |
+| `bench/score.py` | `helmsman-bench score`: resolved and CI-clean |
+
+Decisions are in [ADR 0004](adr/0004-h1-walking-skeleton-choices.md):
+- Gemini cannot run multi-turn tool calls over its OpenAI-compatible endpoint, so NVIDIA models run the Developer Agent.
+- Agent commands get no secrets and no network.
+- The PR falls back to a local draft when the GitHub API is blocked.
+- Step 9 runs the target's CI checks.
+- A retry continues from the previous attempt.
 
 ### Known gaps
 
-- CI workflows in both repos have not run on GitHub yet; they run when the
-  PRs are opened. Locally, every step they run passes.
-- Deleting a vessel that is on the watchlist fails on Postgres (foreign key;
-  SQLite doesn't enforce it, so tests pass). Left in as a candidate for a
-  future task; the validator only runs SQLite.
-- `ais-ingest` reads from a JSON-lines file; the Service Bus source belongs
-  with the Azure work in H4.
+- The draft PR for the first run has to be opened by hand. The branch
+  `helmsman/20261218-042921-d1cee2` is on fairway-sandbox and its body is in
+  `evals/runs/h1-first-run/pr.md` (see section 4).
+- No container isolation yet (H4). The command allowlist, the scrubbed
+  environment and the write policy stand in for it.
+- The test step runs every check for each touched service. ais-ingest has
+  only `dotnet test`; its build already fails on warnings.
+- From H0: deleting a watched vessel fails on Postgres (foreign key); CI in
+  both repos has not run on GitHub yet; ais-ingest reads a file, not Service
+  Bus.
 
-## 2. Next work: H1 (needs Thang's go-ahead: it spends API money)
+## 2. Next work
 
-H1 is the walking skeleton: state machine (steps 1, 3, 8, 12 real; others
-pass-through), Grooming call, Developer Agent (LangGraph, see ADR 0003) in an isolated
-container, deterministic push and draft PR. Done when one Fairway-Bench task
-goes issue -> draft PR unattended. Suggested first task: FB-01 (smallest).
-
-Models: start development runs on a free tier through the provider
-interface; confirm which providers' keys Thang will provide.
-
-Before starting, confirm with Thang: the API budget for H1, which test repo or
-fork the agent may open PRs against (not `fairway` itself, whose history is
-the benchmark), and GitHub App or token setup for the orchestrator.
+1. **Thang decides the budget.** The figures to decide from are in the H1 PR description.
+2. Run FB-01 again to see the CI-check loop catch the lint failure. Then run
+   2 or 3 more tasks (one C#) on the free tiers to see how it behaves across
+   task types.
+3. H2: real gates for clarify, risk, plan and approval, the security step,
+   AC validation, and prompt-injection tests on issue text.
 
 ## 3. Rules to keep
 
