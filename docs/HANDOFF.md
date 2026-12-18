@@ -29,6 +29,7 @@ branch, or merge them in this order:
 | fairway | `bench/tasks-28-40` | previous | tasks FB-28 to FB-40, plus ais-ingest sending the API key |
 | helmsman | `docs/plan-and-scorecard` | `main` | plan, repo-layout ADR, scorecard, traceability, this file |
 | helmsman | `feat/fairway-bench` | previous | `helmsman-bench` tool, 40 tasks, validation report, ADR 0002 |
+| helmsman | `docs/adr-0003-framework-switch` | previous | ADR 0003: LangGraph replaces the Claude Agent SDK |
 
 **Merge Fairway PRs with a merge commit, never squash.** Task commits are
 found by trailer, so rebase-merging is safe but changes hashes: re-run
@@ -82,9 +83,12 @@ uv run helmsman-bench validate --repo ../fairway   # about 5 minutes, needs .NET
 ## 2. Next work: H1 (needs Thang's go-ahead: it spends API money)
 
 H1 is the walking skeleton: state machine (steps 1, 3, 8, 12 real; others
-pass-through), Grooming call, Developer Agent (Claude Agent SDK) in an isolated
+pass-through), Grooming call, Developer Agent (LangGraph, see ADR 0003) in an isolated
 container, deterministic push and draft PR. Done when one Fairway-Bench task
 goes issue -> draft PR unattended. Suggested first task: FB-01 (smallest).
+
+Models: start development runs on a free tier through the provider
+interface; confirm which providers' keys Thang will provide.
 
 Before starting, confirm with Thang: the API budget for H1, which test repo or
 fork the agent may open PRs against (not `fairway` itself, whose history is

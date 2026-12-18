@@ -24,8 +24,9 @@ over breadth.
 3. Humans stay in charge: agents open draft PRs, never merge.
 
 **Essential qualifications (all proven in Project 1).** Production agentic
-pipelines; strong typed Python; orchestration frameworks (Claude Agent SDK plus a
-measured comparison with LangGraph and Microsoft Agent Framework/AutoGen); prompt
+pipelines; strong typed Python; orchestration frameworks (LangGraph plus a
+measured comparison with Microsoft Agent Framework/AutoGen; CrewAI optional; see
+ADR 0003); prompt
 engineering as versioned, tested artefacts; tool calling; RAG measured by
 recall@k; structured outputs; agent eval/monitoring/reliability;
 deterministic-vs-AI judgment (decision record per step); AI in code
@@ -62,7 +63,7 @@ Labelled GitHub issue -> reviewed draft PR. A twelve-step state machine (own
 | 5 | Risk classify | rules; the model hint can only raise risk |
 | 6 | Plan | one model call; files must exist and be allowed |
 | 7 | Approval gate | only a CODEOWNER's `/agent approve-plan` counts |
-| 8 | Implement | Developer Agent: Claude Agent SDK loop, isolated container, path/command allowlist hooks, step budget |
+| 8 | Implement | Developer Agent: LangGraph agent, isolated container, path/command allowlist enforced by a policy wrapper around every tool, step budget |
 | 9 | Test | Regression Test Agent writes a test per criterion; a code runner decides pass/fail; max 3 loops back to step 8 |
 | 10 | Security review | Semgrep, Bandit, gitleaks, pip-audit, dotnet vuln check first; then an agent triages and looks for logic flaws; policy in code decides block/warn |
 | 11 | AC validation | per-criterion verdict citing a test; code downgrades to `unclear` if the test doesn't exist or didn't pass |
@@ -75,8 +76,13 @@ Also:
   (pgvector locally), incremental re-index on push, exposed as an MCP
   `search_code` tool.
 - OpenTelemetry GenAI spans to SigNoz; append-only `tool_calls` audit table.
-- Model routing (small model for grooming/classification, strong for
-  coding/review), prompt caching, per-run dollar/token/step/time caps.
+- Models behind a provider interface (Anthropic Claude, OpenAI, Google,
+  NVIDIA-hosted), chosen per step in config; free tiers allowed for development
+  runs, and every result records provider and model. Claude stays one of the
+  choices, and at least one published run uses it.
+- Model routing by role (small model for grooming/classification, strong for
+  coding/review), prompt caching where the provider supports it, per-run
+  dollar/token/step/time caps.
 - Prompts in `prompts/<agent>/<version>.md` with a pinned manifest.
 
 **Data model.** `runs`, `steps`, `tool_calls`, `approvals`, `eval_runs`,
@@ -115,7 +121,7 @@ tests (adversarial tool calls, prompt-injection fixture issue); Bicep what-if.
 | H2 | Quality agents and gates | |
 | H3 | Evals + retrieval | baseline published |
 | H4 | Azure production, observability, cost report, runbook, README and video | application-ready |
-| H5 | Framework bake-off ADR, revision loop, results by language | |
+| H5 | Framework bake-off ADR (LangGraph vs Agent Framework; CrewAI optional), revision loop, results by language and by model | |
 | H6 | Case study, competency demonstration guide, final scorecard | |
 
 ## Project 2: Shipyard (about 30%)
@@ -141,9 +147,15 @@ Helmsman on it.
 **Milestones.** S1 extract SDK, S2 governance, S3 incident agent, S4 portal,
 S5 adoption proof.
 
+## Changed since the first plan
+
+- **Framework (ADR 0003):** LangGraph replaces the Claude Agent SDK as the
+  agent framework; Microsoft Agent Framework/AutoGen is the bake-off
+  comparison; CrewAI is optional, last. Claude stays a selectable model.
+
 ## Deliberately cut
 
-Custom approval UI, multi-agent debate, auto-merge, fine-tuning, CrewAI,
+Custom approval UI, multi-agent debate, auto-merge, fine-tuning,
 Databricks/Delta Lake, AKS, OPA, own GitHub MCP server, a second .NET service.
 
 ## How we work

@@ -32,4 +32,6 @@ Filled in when each milestone starts, from the step table in `PLAN.md`.
 
 | Item | Why |
 |---|---|
-| (from plan) custom approval UI, multi-agent debate, auto-merge, fine-tuning, CrewAI, Databricks/Delta Lake, AKS, OPA, own GitHub MCP server, second .NET service | No qualification they prove that isn't proven more cheaply elsewhere |
+| (from plan) custom approval UI, multi-agent debate, auto-merge, fine-tuning, Databricks/Delta Lake, AKS, OPA, own GitHub MCP server, second .NET service | No qualification they prove that isn't proven more cheaply elsewhere |
+| Claude Agent SDK as the agent framework (ADR 0003) | Single-provider; LangGraph proves the same qualification, runs any provider's models and is in the company's stack |
+| CrewAI | Optional, last: a third bake-off entry only if time allows |
