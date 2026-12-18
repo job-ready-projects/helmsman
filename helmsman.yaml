@@ -1,0 +1,74 @@
+# Helmsman run configuration. No secrets here: API keys come from the
+# environment (or are injected by the network proxy in cloud sessions).
+
+providers:
+  google:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key_env: GOOGLE_API_KEY
+  nvidia:
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+  anthropic:
+    base_url: https://api.anthropic.com/v1/
+    api_key_env: ANTHROPIC_API_KEY
+
+# One model per role, with fallbacks tried in order when a call fails.
+# usd_per_mtok: list price per million tokens [input, output]; 0 = free tier or
+# not priced yet (reports then say "unpriced").
+models:
+  groomer:
+    provider: google
+    model: gemini-3.5-flash-lite
+    max_tokens: 4000
+    usd_per_mtok: [0, 0]
+    fallbacks:
+      - {provider: nvidia, model: nvidia/nemotron-3.5-lightning-30b-a3b, max_tokens: 6000}
+  # Gemini 3 over the OpenAI-compatible endpoint fails on the second tool-calling
+  # turn (HTTP 400; thought signatures are not round-tripped), so the multi-turn
+  # Developer Agent runs on NVIDIA-hosted models. See ADR 0004.
+  developer:
+    provider: nvidia
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    max_tokens: 8000
+    usd_per_mtok: [0, 0]
+    fallbacks:
+      - {provider: nvidia, model: qwen/qwen4-35b-a3b, max_tokens: 8000}
+
+budgets:
+  max_agent_steps: 40        # model turns per implement attempt
+  max_tokens: 600000         # whole run, all roles
+  max_wall_seconds: 2400     # whole run
+  max_test_loops: 3          # implement attempts before giving up
+  max_usd: 2.00              # whole run, at list prices
+
+# What the Developer Agent may touch and run. Checked by code before every tool call.
+policy:
+  writable: [services/]
+  denied: [.git/, .github/, "**/.env", "**/*.pem", "**/*.key"]
+  commands:
+    - [uv, run, --frozen, pytest]
+    - [uv, run, --frozen, ruff]
+    - [uv, run, --frozen, mypy]
+    - [uv, run, --frozen, python, scripts/export_openapi.py]
+    - [dotnet, build]
+    - [dotnet, test]
+  command_timeout_seconds: 300
+
+target:
+  repo_url: https://github.com/job-ready-projects/fairway-sandbox.git
+  base_branch: main
+  # Run by the orchestrator (with network) before the agent starts.
+  setup:
+    services/risk-api: [uv, sync, --frozen, --quiet]
+    services/ais-ingest: [dotnet, restore, --verbosity, quiet]
+  # Run by the Test step for every service the change touches.
+  # Step 9 runs these for every service the change touches: the target's own CI
+  # checks, so a patch that would fail CI never becomes a PR.
+  tests:
+    services/risk-api:
+      - [uv, run, --frozen, pytest, -q, -p, no:cacheprovider]
+      - [uv, run, --frozen, ruff, check, .]
+      - [uv, run, --frozen, ruff, format, --check, .]
+      - [uv, run, --frozen, mypy, src, tests]
+    services/ais-ingest:
+      - [dotnet, test, --no-restore, --verbosity, quiet]
